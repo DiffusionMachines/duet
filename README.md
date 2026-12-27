@@ -1,34 +1,34 @@
 # Duet
 
-Duet is a programmable protocol emulator for the [Jane Street ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Two independent engines share a 48 MHz clock. Each controls four pins and has two pages of 64 instructions. A hardware relay can forward received bytes from engine A to engine B without a host round trip.
+Duet is a programmable protocol emulator. Two independent engines share a 48 MHz clock. Each controls four pins and has two pages of 64 instructions. A hardware relay can forward received bytes from engine A to engine B without a host round trip.
 
-[Design paper](docs/Duet.pdf) · [Pinout and host commands](docs/info.md) · [Assembler](firmware/asm) · [Test results](verification) · [GDS](gds/tt_um_duet_proto.gds) · [Precheck](verification/precheck/results.md)
+[Design paper](docs/Duet.pdf) · [Pinout and host commands](docs/info.md) · [Assembly](docs/info.md#programming) · [Test results](verification) · [GDS](gds/tt_um_duet_proto.gds) · [Precheck](verification/precheck/results.md)
 
 ![Duet block diagram](docs/chip.svg)
 
-## One byte through Duet
+## Assemble a program
 
-The default program receives UART on A0 and transmits on B0 at 1 Mbaud, 8N1. Engine A checks the start and stop bits before pushing each byte. The relay moves it to B's transmit queue when space is available. Engine B waits for a byte and sends it least significant bit first.
-
-The assembler emits either 29 host SPI commands or a 122-byte flash image containing the same commands. Both examples run with Python 3.10 or later and the standard library.
+The [UART relay](examples/relay.duet) receives on A0 and transmits on B0 at 1 Mbaud, 8N1. Bank A checks the start and stop bits. The hardware relay moves each valid byte to bank B when its transmit queue has space.
 
 ```sh
-./duet assemble > relay.hex
-./duet assemble --flash > relay.bin
-cmp relay.hex examples/relay.hex
-cmp relay.bin examples/relay.bin
+./duet assemble examples/relay.duet                 # 29 SPI commands
+./duet assemble examples/relay.duet --flash > relay.bin
+./duet assemble examples/relay.duet --baud 115200
 ```
 
-The [receiver](firmware/asm/rx.duet) and [transmitter](firmware/asm/tx.duet) share one timing convention. At 48 MHz a bit lasts 24 execution ticks. The output instruction and loop branch consume two, leaving 22 for the delay. The assembler resolves the expression when the baud rate changes.
+The [examples](examples) are plain text. The [assembler](firmware/assembler.py) needs only Python 3.10+ and its standard library.
 
-The [SPI](firmware/asm/spi.duet), [I²C and 1-Wire](firmware/programs.py) examples use the same engine instructions. The [firmware builder](firmware/build.py) emits complete command streams for all three.
+| Source | Operation |
+| --- | --- |
+| [bringup.duet](examples/bringup.duet) | Drive A0 high and return `0x2A`. |
+| [spi.duet](examples/spi.duet) | Transmit `0x53` and capture one byte in SPI mode 0. |
+| [target.duet](examples/target.duet) | Respond to an external SPI clock with `0x9B`. |
+| [onewire.duet](examples/onewire.duet) | Send Read ROM and sample the first byte from one 1-Wire device. |
+
+[Python routines](firmware/protocols) build programs that depend on run-time parameters. The [host controller](firmware/host.py) handles SPI transfers and addressed I²C reads and writes.
 
 ## Verification
 
-```sh
-make check
-```
+`make check` runs the software tests and checks the recorded simulations, layout reports and FPGA captures offline. See [build instructions](docs/build.md) for fresh runs.
 
-This runs the software tests, checks the recorded simulation and layout results, and decodes the saved FPGA captures. It needs no PDK or cloud account. [Reproduction notes](docs/build.md) cover fresh simulations, physical checks and the Tiny Tapeout flow.
-
-The [RTL](src) targets IHP SG13CMOS5L in an 8 × 4 tile slot. The routed design passed all ten Tiny Tapeout prechecks. Board-level testing and shuttle review of SRAM power routing remain open.
+The [RTL](src) targets IHP SG13CMOS5L in an 8 × 4 tile slot. The routed design passed all ten Tiny Tapeout prechecks. Board testing and shuttle review of SRAM power routing remain open.

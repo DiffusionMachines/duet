@@ -17,5 +17,6 @@ __pycache__/
 /fpga/out.tar
 /src/config_merged.json
 *.fst.hier
-/relay.bin
-/relay.hex
+*.bin
+*.hex
+.ruff_cache/

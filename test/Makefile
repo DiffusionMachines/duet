@@ -24,8 +24,7 @@ VERILOG_SOURCES += $(MODEL)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(MODEL)/RM_
 endif
 VERILOG_SOURCES += $(PKG)/test/tb.v
 TOPLEVEL = tb
-FW = $(PKG)/firmware
-export PYTHONPATH := $(CURDIR):$(FW):$(FW)/asm:$(FW)/can:$(FW)/flash:$(FW)/joybus:$(FW)/jtag:$(FW)/ps2:$(FW)/spi:$(FW)/swd:$(FW)/uart:$(PYTHONPATH)
+export PYTHONPATH := $(CURDIR):$(PKG):$(PYTHONPATH)
 COCOTB_TEST_MODULES = $(SUITE)
 ifeq ($(TRACE),1)
 COMPILE_ARGS += -DWAVES

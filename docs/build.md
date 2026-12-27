@@ -21,7 +21,7 @@ make -j4 gates
 bash verification/gate_replay.sh
 ```
 
-A single suite uses the module name, for example `make MODE=rtl test_boot`. A single run with `TRACE=1` also records a waveform. Logs go to `run/<model>/<suite>/`. The FPGA hardware results, reference traces and PCIe wrapper live in [fpga](../fpga). The build and runtime scripts there target an isolated FPGA development machine. Local checks use only the saved data.
+A single suite uses the module name, for example `make MODE=rtl test_boot`. A single run with `TRACE=1` also records a waveform. Logs go to `run/<model>/<suite>/`. [FPGA traces](../fpga) contain the inputs, expected responses and measured captures. Run `python3 -B -m fpga.verify fpga/vectors fpga/results` to check the captures independently. The build and runtime scripts there target an isolated FPGA development machine. Local checks use only the saved data.
 
 ## Layout
 
@@ -31,6 +31,7 @@ The following checks use the KLayout Python module and the same PDK. The first r
 
 ```sh
 python3 verification/check_sram.py "$PDK_ROOT/$PDK"
+python3 verification/inspect_gds.py
 python3 verification/compare_wires.py "$PDK_ROOT/$PDK"
 python3 verification/count_devices.py "$PDK_ROOT/$PDK"
 ```

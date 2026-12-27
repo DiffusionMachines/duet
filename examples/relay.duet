@@ -1,0 +1,37 @@
+# UART 8N1. Forward every valid byte from A0 to B0.
+.clock 48MHz
+.baud 1000000
+.relay
+
+.bank A
+    WAIT P0 HIGH
+ready:
+    WAIT P0 LOW
+    WAIT BIT/2 - 1
+    JMP ready IF P0 HIGH       # Reject a short start pulse.
+
+    REPEAT 8 {
+        WAIT BIT - 2
+        IN P0 LSB
+    }
+    WAIT BIT - 2
+    JMP bad IF P0 LOW          # Check the stop bit before forwarding.
+    PUSH
+    JMP ready
+bad:
+    END 1
+
+.bank B
+    SET P0 HIGH
+ready:
+    WAIT TX_DATA
+    PULL
+    SET P0 LOW                 # Start bit
+    WAIT BIT - 2
+    REPEAT 8 {
+        OUT P0 LSB
+        WAIT BIT - 2
+    }
+    SET P0 HIGH                # Stop bit includes JMP, WAIT and PULL.
+    WAIT BIT - 4
+    JMP ready

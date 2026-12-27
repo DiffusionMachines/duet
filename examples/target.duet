@@ -1,0 +1,14 @@
+# SPI target. P0 clock, P1 MOSI, P2 MISO, P3 active-low select.
+.mode 0x3C0      # Capture P0 edges and release outputs on deselect.
+.tx 0x9B
+
+PULL
+REPEAT 8 {
+    OUT P2 MSB
+    WAIT P0 RISE
+    IN P1 MSB SAVED
+    WAIT P0 FALL
+}
+PUSH
+SET P2 Z
+END

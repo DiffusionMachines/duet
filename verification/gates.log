@@ -1,0 +1,184 @@
+[test]
+SPI mode 0: 16 edges, exact half periods, simultaneous TX/RX
+SPI mode 1: 16 edges, exact half periods, simultaneous TX/RX
+SPI mode 2: 16 edges, exact half periods, simultaneous TX/RX
+SPI mode 3: 16 edges, exact half periods, simultaneous TX/RX
+test.spi_controller passed
+I2C: two resident pages, read, write, NACK, stretch, START/STOP and open drain
+test.i2c_controller passed
+External SPI clock: sampled edge snapshots, 0x6e in / 0x9b out
+Abort, reset, truncated host command, timeout and output release OK
+test.target_and_abort passed
+1-Wire presence, reset, drive widths, 0x33 out and 0xa7 in OK
+test.onewire_slots passed
+Remapped bank B loopback, partial target deselect and overrun OK
+test.guard_and_host passed
+Quick-start words, autonomous UART relay and enable reset OK
+test.bringup_and_relay passed
+TESTS=6 PASS=6 FAIL=0 SKIP=0
+
+[test_boot]
+test_boot.host_and_bypass passed
+test_boot.boot_and_host_takeover passed
+Reject absent
+Reject stuck-low
+Reject short
+Reject long
+Reject crc
+Reject premature start
+Reject missing start
+Reject reserved bits
+Reject read command
+Reject empty page B
+Reject skipped address
+Reject invalid relay
+Reject relay owned TX
+Reject full FIFO
+Reject truncated payload
+test_boot.bad_images_and_recovery passed
+test_boot.interrupted_boot passed
+test_boot.boot_both_banks passed
+test_boot.flash_uart_relay passed
+TESTS=6 PASS=6 FAIL=0 SKIP=0
+
+[test_can]
+PASS CAN 1000000 ID=321 DLC=8 busy status=5203
+PASS CAN 1000000 ID=321 DLC=8 ok status=5200
+PASS CAN 1000000 ID=321 DLC=8 noack status=5201
+PASS CAN 1000000 ID=321 DLC=8 loss status=5602
+PASS passive CAN 1000000 valid independent peer
+PASS passive CAN 1000000 crc
+PASS passive CAN 1000000 stuff
+PASS CAN 500000 ID=120 DLC=0 busy status=5203
+PASS CAN 500000 ID=120 DLC=0 ok status=5200
+PASS CAN 500000 ID=120 DLC=0 noack status=5201
+PASS CAN 500000 ID=120 DLC=0 loss status=5602
+PASS CAN 125000 ID=555 DLC=2 busy status=5203
+PASS CAN 125000 ID=555 DLC=2 ok status=5200
+PASS CAN 125000 ID=555 DLC=2 noack status=5201
+PASS CAN 125000 ID=555 DLC=2 loss status=5602
+test_can.classical_can passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_flash]
+Frames on A0-A3: 0500 | 9f000000 | 0500 | 030001000000000000000000 | 06 | 0500 | 020001004455455400ff55aa | 0500 | 0500 | 0500 | 030001000000000000000000 | 030001000000000000000000 | 0500 | 9f000000 | 030001000000000000000000 | 0500 | 030001000000000000000000
+Read after simulated restart: 44 55 45 54 00 ff 55 aa
+test_flash.program_read passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_joybus]
+Duet poll program 46 of 64 instructions
+PASS host poll 01, reply 80 00 20 f0, turnaround 96 clocks, low width offset +0 clocks
+PASS host poll 01, reply 00 00 00 00, turnaround 145 clocks, low width offset +12 clocks
+PASS host poll 01, reply ff ff ff ff, turnaround 191 clocks, low width offset -12 clocks
+PASS host poll 01, reply 55 0a aa 7e, turnaround 240 clocks, low width offset +0 clocks
+PASS no reply timed out and released wire
+test_joybus.joybus passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_jtag]
+PASS JTAG IR=2 TDI=a5d31246 TDO=53a16295, returned to idle
+PASS JTAG IR=f TDI=9d42ae07 TDO=3a855c0e, returned to idle
+PASS 2 TAP resets, 106 TCK pulses, 4 MHz peak, IR=52 words DR=64 words
+test_jtag.jtag_id_and_bypass passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_limit]
+test_limit.maximum_image passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_nine]
+PASS A0 to B0 at nominal 1 Mbaud, 256 consecutive bytes, all byte values
+test_nine.relay passed
+PASS SPI mode 0 nominal 4 MHz, eight simultaneous TX/RX pairs, 6 system clocks per half period
+test_nine.spi passed
+TESTS=2 PASS=2 FAIL=0 SKIP=0
+
+[test_path]
+PASS UART to host 55d52a0252037f, host to UART 55d501019d61
+test_path.host_reply passed
+PASS 64 bytes queued while B gated, then recovered in order
+test_path.stalled_relay passed
+TESTS=2 PASS=2 FAIL=0 SKIP=0
+
+[test_ps2]
+PASS PS/2 RX 10.000 kHz byte=1c parity=0 accepted
+PASS PS/2 RX 15.000 kHz byte=f0 parity=1 accepted
+PASS PS/2 RX 16.667 kHz byte=a5 parity=1 accepted
+PASS PS/2 RX 12.500 kHz byte=53 parity=1 rejected start
+PASS PS/2 RX 12.500 kHz byte=53 parity=1 rejected stop
+PASS PS/2 RX 12.500 kHz byte=53 parity=0 rejected parity
+PASS PS/2 TX 12.5 kHz byte=ee link ACK=1
+PASS PS/2 TX 12.5 kHz byte=f4 link ACK=0
+PASS PS/2 RX 12.500 kHz byte=ee parity=1 accepted
+PASS PS/2 missing clock timeout, pins released
+test_ps2.ps2_wire passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_sources]
+PASS spi0, 1200 cycles plus status and queue reads
+PASS spi1, 1200 cycles plus status and queue reads
+PASS spi2, 1200 cycles plus status and queue reads
+PASS spi3, 1200 cycles plus status and queue reads
+PASS target, 1200 cycles plus status and queue reads
+PASS i2c, 1200 cycles plus status and queue reads
+PASS onewire, 1200 cycles plus status and queue reads
+PASS relay, 1200 cycles plus status and queue reads
+test_sources.same_program_on_both_ports passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_speed]
+PASS nominal 6 MHz, mode 0, 8 TX/RX pairs, 16 edges each, 4 system clocks per half period
+PASS nominal 12 MHz, mode 0, 8 TX/RX pairs, 16 edges each, 2 system clocks per half period
+test_speed.speed passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_swd]
+PASS line reset, 56 ones followed by 8 idle clocks
+PASS SWD header=a5 clocks=54 fifo=b9a3005d10 result=OK value=731911287
+PASS SWD header=bd clocks=21 fifo=40 result=WAIT value=None
+PASS SWD header=bd clocks=54 fifo=01182e5d40 result=OK value=2342896384
+PASS SWD header=bd clocks=54 fifo=0100000040 result=PARITY value=None
+PASS SWD header=bd clocks=54 fifo=01000000c0 result=OK value=2147483648
+PASS SWD header=bd clocks=21 fifo=80 result=FAULT value=None
+test_swd.swd_reads passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_timing]
+PASS relay 1000000 baud, 24 ticks per bit
+line 10: BIT rounds from 208.33333 to 208 ticks (115384.615 baud, +0.160%)
+line 30: BIT rounds from 208.33333 to 208 ticks (115384.615 baud, +0.160%)
+PASS relay 115200 baud, 208 ticks per bit
+PASS relay 9600 baud, 2500 ticks per bit
+test_timing.timed_relay passed
+test_timing.split_delay passed
+TESTS=2 PASS=2 FAIL=0 SKIP=0
+
+[test_uart_1200]
+PASS 8N1 relay 1200 baud, 20000 ticks, 3 back-to-back bytes per burst
+test_uart.uart passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_uart_2400]
+PASS 8N1 relay 2400 baud, 10000 ticks, 3 back-to-back bytes per burst
+PASS 8N1 relay 4800 baud, 5000 ticks, 3 back-to-back bytes per burst
+test_uart.uart passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0
+
+[test_uart_6000000]
+PASS 8N1 relay 6000000 baud, 4 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 4000000 baud, 6 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 3000000 baud, 8 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 2000000 baud, 12 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 1500000 baud, 16 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 1000000 baud, 24 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 921600 baud, 26 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 460800 baud, 52 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 230400 baud, 104 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 115200 baud, 208 ticks, 16 back-to-back bytes per burst
+PASS 8N1 relay 57600 baud, 417 ticks, 3 back-to-back bytes per burst
+PASS 8N1 relay 38400 baud, 625 ticks, 3 back-to-back bytes per burst
+PASS 8N1 relay 19200 baud, 1250 ticks, 3 back-to-back bytes per burst
+PASS 8N1 relay 9600 baud, 2500 ticks, 3 back-to-back bytes per burst
+test_uart.uart passed
+TESTS=1 PASS=1 FAIL=0 SKIP=0

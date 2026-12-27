@@ -1,8 +1,0 @@
-test_both_formats (__main__.Images) ... ok
-test_limits (__main__.Images) ... ok
-test_supplied_images (__main__.Images) ... ok
-
-----------------------------------------------------------------------
-Ran 3 tests in 1.248s
-
-OK

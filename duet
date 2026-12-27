@@ -1,12 +1,57 @@
 #!/usr/bin/env python3
-"""Command-line entry point for Duet assembly."""
-from pathlib import Path
+"""Assemble a Duet program into host SPI words or a flash image."""
+
+import argparse
 import sys
+from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent/'firmware/asm'))
-from nine import main
+from firmware.assembler import EXAMPLES, compile_program
+from firmware.boot_image import pack
 
-if sys.argv[1:2] != ['assemble']:
-    print('usage: duet assemble [source.duet] [options]', file=sys.stderr)
-    sys.exit(0 if sys.argv[1:] in (['-h'], ['--help']) else 2)
-main(sys.argv[2:], prog='duet assemble')
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["assemble"])
+    parser.add_argument(
+        "source",
+        nargs="?",
+        type=Path,
+        default=EXAMPLES / "relay.duet",
+        help="assembly source (default: examples/relay.duet)",
+    )
+    parser.add_argument("--clock", help="physical clock, e.g. 48MHz")
+    parser.add_argument("--baud", help="override the source bit rate")
+    parser.add_argument(
+        "--bank", choices=["A", "B"], type=str.upper, help="single-page destination"
+    )
+    parser.add_argument("--exact", action="store_true", help="reject timing that requires rounding")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--flash", action="store_true", help="write a bootable SPI NOR image")
+    output.add_argument("--binary", action="store_true", help="write raw big-endian host commands")
+    args = parser.parse_args()
+
+    def warn(message):
+        print(f"warning: {message}", file=sys.stderr)
+
+    try:
+        words = compile_program(
+            args.source.read_text(),
+            bank={"A": 0, "B": 1, None: None}[args.bank],
+            clock=args.clock,
+            baud=args.baud,
+            exact=args.exact,
+            report=warn,
+        )
+        if args.flash:
+            sys.stdout.buffer.write(pack(words))
+        elif args.binary:
+            sys.stdout.buffer.write(b"".join(w.to_bytes(4, "big") for w in words))
+        else:
+            for value in words:
+                print(f"{value:08X}")
+    except (ValueError, OSError) as exc:
+        parser.error(f"{args.source}: {exc}")
+
+
+if __name__ == "__main__":
+    main()

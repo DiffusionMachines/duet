@@ -1,4 +1,4 @@
-*.bin binary
+*.duet text eol=lf
 *.gds binary
 *.gz binary
 *.pdf binary

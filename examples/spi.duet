@@ -1,0 +1,17 @@
+# Mode 0 controller. P0 SCK, P1 MOSI, P2 MISO, P3 active-low CS.
+.tx 0x53
+
+SET P0 LOW
+SET P3 HIGH
+PULL
+SET P3 LOW
+REPEAT 8 {
+    OUT P1 MSB
+    SET P0 HIGH
+    WAIT 1
+    IN P2 MSB
+    SET P0 LOW
+}
+SET P3 HIGH
+PUSH
+END

@@ -66,6 +66,31 @@ In relay mode a byte moves from A RX to B TX whenever A has data and B has space
 
 ## Programming
 
-The nine source commands are SET, WAIT, IN, OUT, PULL, PUSH, REPEAT, JMP and END. The compiler in `firmware/asm` translates them into the existing 16-bit instruction encodings. REPEAT uses the single loop counter. WAIT can specify a delay, input level, captured edge or queue condition. The compiler checks the 64-word page limit after expansion.
+The assembler translates one `.duet` file into a sequence of 32-bit SPI commands. Each Load carries a 16-bit instruction. The last command starts all selected engines together. The same commands form the payload of a flash image.
+
+```sh
+./duet assemble examples/bringup.duet --bank B
+./duet assemble examples/relay.duet --baud 9600 --flash > relay.bin
+```
+
+By default the output is one hexadecimal word per line. `--binary` emits raw big-endian words. `--flash` adds a boot header and CRC. With no filename the assembler uses [relay.duet](../examples/relay.duet).
+
+A single page defaults to A. A file with explicit `.bank A` and `.bank B` sections gives each engine its own labels and 64-word limit. The optional `.relay` header reserves B TX for A RX. Each section may set its pin mode with `.mode` and preload bytes with `.tx` before its first instruction. Pin numbers are local to a bank.
+
+| Example | Effect |
+| --- | --- |
+| `SET P0 HIGH` | Drives a pin high. `LOW` drives low and `Z` releases it. |
+| `OUT P1 MSB` | Shifts one bit from the output register onto P1. |
+| `IN P2 LSB` | Shifts a pin sample into the input register. A trailing `SAVED` selects the captured sample. |
+| `PULL` | Loads a byte from TX. An empty queue raises fault E4. |
+| `PUSH` | Queues the input byte in RX and clears the shifter. A full queue raises E5. |
+| `REPEAT 8 {` | Repeats the lines up to a closing `}`. The engine has one loop counter. |
+| `JMP ready IF P0 HIGH` | Jumps on the indicated level. `JMP ready` always jumps. |
+| `WAIT TX_DATA` | Waits for a TX byte. Other conditions include `RX_SPACE`, pin levels and edges. |
+| `END 0x2A` | Stops with an 8-bit result and leaves the pin state unchanged. |
+
+`WAIT P0 LOW` waits indefinitely. `WAIT P0 LOW_BOUNDED` uses the host timeout. `WAIT P0 RISE` and `WAIT P0 FALL` require the matching edge pin in the host pin mode word.
+
+At 48 MHz one tick takes two system clocks. `.clock 48MHz` and `.baud 1000000` give 24 ticks per bit. `WAIT BIT - 2` delays 22 ticks, leaving one tick each for the output and loop branch. `WAIT BIT/2` delays half a bit before the next instruction. `WAIT 480us` expands to three delay words. The assembler resolves labels after expansion and rejects pages longer than 64 words. Command-line rates override source directives. `--exact` rejects rounding.
 
 Each bank addresses 128 words of a 256 × 16 single-port SRAM. Reset invalidates the page lengths, resets queue pointers and releases the pins. It does not erase the SRAM. The selected boot source must reload the programs after reset. The FPGA variant infers a synchronous 128 × 16 memory per bank. The four byte queues are separate from program storage.

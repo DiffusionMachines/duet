@@ -1,0 +1,36 @@
+# 1-Wire. External pull-up on P0. Send Read ROM and sample the first byte.
+.clock 48MHz
+.mode 0x01       # Open drain on P0
+.tx 0x33
+
+SET P0 HIGH
+WAIT P0 HIGH_BOUNDED
+SET P0 LOW
+WAIT 480us - 1
+SET P0 HIGH
+WAIT 70us - 1
+JMP absent IF P0 HIGH
+WAIT 410us
+WAIT P0 HIGH_BOUNDED
+
+PULL
+REPEAT 8 {
+    SET P0 LOW
+    WAIT 6us - 1
+    OUT P0 LSB
+    WAIT 54us - 1
+    SET P0 HIGH
+    WAIT 10us - 2
+}
+REPEAT 8 {
+    SET P0 LOW
+    WAIT 6us - 1
+    SET P0 HIGH
+    WAIT 8us - 1
+    IN P0 LSB
+    WAIT 56us - 2
+}
+PUSH
+END
+absent:
+    END 1
