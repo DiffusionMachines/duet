@@ -1,0 +1,31 @@
+name: Tiny Tapeout
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gds:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify recorded results and build inputs
+        run: python3 -B verification/verify_release.py
+      - name: Package the routed design
+        uses: TinyTapeout/tt-gds-action/custom_gds@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+          top_module: tt_um_duet_proto
+          gds_path: gds/tt_um_duet_proto.gds
+          lef_path: gds/tt_um_duet_proto.lef
+          verilog_path: gds/tt_um_duet_proto.v
+
+  precheck:
+    needs: gds
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a

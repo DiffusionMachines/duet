@@ -1,0 +1,16 @@
+# Engine B, B0, 8N1
+.clock 48MHz
+.baud 1000000
+SET P0 HIGH
+ready:
+WAIT TX_DATA
+PULL
+SET P0 LOW
+WAIT BIT - 2
+REPEAT 8 {
+    OUT P0 LSB
+    WAIT BIT - 2
+}
+SET P0 HIGH
+WAIT BIT - 4
+JMP ready

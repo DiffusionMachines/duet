@@ -1,0 +1,18 @@
+# Engine A, A0, 8N1
+.clock 48MHz
+.baud 1000000
+WAIT P0 HIGH
+ready:
+WAIT P0 LOW
+WAIT BIT/2 - 1
+JMP ready IF P0 HIGH
+REPEAT 8 {
+    WAIT BIT - 2
+    IN P0 LSB
+}
+WAIT BIT - 2
+JMP bad IF P0 LOW
+PUSH
+JMP ready
+bad:
+END 1

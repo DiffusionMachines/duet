@@ -1,0 +1,49 @@
+project:
+  title:        "Duet protocol emulator"
+  author:       "Duet contributors"
+  discord:      ''
+  description:  "Two programmable I/O engines with host SPI and SPI NOR boot, 32-byte FIFOs and optional A-to-B relay"
+  language:     "Verilog"
+  clock_hz:     48000000
+
+  tiles: "8x4"
+
+  top_module:  "tt_um_duet_proto"
+
+  source_files:
+    - "sram_bb.v"
+    - "engine.v"
+    - "service.v"
+    - "host.v"
+    - "boot.v"
+    - "project.v"
+
+pinout:
+  ui[0]: "Host SCK"
+  ui[1]: "Host MOSI"
+  ui[2]: "Host CS_n"
+  ui[3]: "Abort"
+  ui[4]: "Flash fitted"
+  ui[5]: "Flash MISO"
+  ui[6]: "Force host boot"
+  ui[7]: ""
+
+  uo[0]: "Host MISO"
+  uo[1]: "Done A"
+  uo[2]: "Done B"
+  uo[3]: "Fault"
+  uo[4]: "RX A"
+  uo[5]: "RX B or flash MOSI"
+  uo[6]: "TX space A or flash SCK"
+  uo[7]: "TX space B or flash CS_n"
+
+  uio[0]: "Bank A pin 0"
+  uio[1]: "Bank A pin 1"
+  uio[2]: "Bank A pin 2"
+  uio[3]: "Bank A pin 3"
+  uio[4]: "Bank B pin 0"
+  uio[5]: "Bank B pin 1"
+  uio[6]: "Bank B pin 2"
+  uio[7]: "Bank B pin 3"
+
+yaml_version: 6

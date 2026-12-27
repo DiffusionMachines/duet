@@ -1,0 +1,39 @@
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO] rail via stack: via1_2_2100_440_1_5_410_410 + via2_3_2100_440_1_5_410_410 + via3_4_2100_440_1_5_410_410
+[INFO] 0 macro signal pin shapes on Metal4: SRAM column stripes keep clear of them
+[INFO] a.program_store: VPWR stripe at x=458.63 moved +9.94 um onto a column
+[INFO] a.program_store: VPWR stripe at x=503.59 moved -9.28 um onto a column
+[INFO] a.program_store: VPWR stripe at x=548.55 moved +0.67 um onto a column
+[INFO] a.program_store: VPWR stripe at x=593.51 moved +0.67 um onto a column
+[INFO] a.program_store: VGND stripe at x=464.25 moved -0.83 um onto a column
+[INFO] a.program_store: VGND stripe at x=509.21 moved +0.67 um onto a column
+[INFO] a.program_store: VGND stripe at x=554.17 moved +0.67 um onto a column
+[INFO] a.program_store: VGND stripe at x=599.13 moved -10.57 um onto a column
+[INFO] a.program_store: VGND stripe added at x=499.46 um (band) to pair with the VPWR stripe at x=494.31 um (band)
+[INFO] a.program_store: VPWR stripe added at x=515.50 um (array R) to pair with the VGND stripe at x=509.88 um (array R)
+[INFO] a.program_store: array-every-other: array L: 8 pair positions, 2 held by the grid, +2 pairs (0 positions blocked by pins / rails)
+[INFO] a.program_store: array-every-other: array R: 7 pair positions, 3 held by the grid, +2 pairs (0 positions blocked by pins / rails)
+[INFO] a.program_store: array L: 4 pairs, band: 2 pairs, array R: 5 pairs; VPWR 11 / VGND 11 stripes for the 6 / 6 tile stripes crossing the macro
+[INFO] b.program_store: VPWR stripe at x=1222.95 moved +9.94 um onto a column
+[INFO] b.program_store: VPWR stripe at x=1267.91 moved -9.28 um onto a column
+[INFO] b.program_store: VPWR stripe at x=1312.87 moved +0.67 um onto a column
+[INFO] b.program_store: VPWR stripe at x=1357.83 moved +0.67 um onto a column
+[INFO] b.program_store: VGND stripe at x=1228.57 moved -0.83 um onto a column
+[INFO] b.program_store: VGND stripe at x=1273.53 moved +0.67 um onto a column
+[INFO] b.program_store: VGND stripe at x=1318.49 moved +0.67 um onto a column
+[INFO] b.program_store: VGND stripe at x=1363.45 moved -10.57 um onto a column
+[INFO] b.program_store: VGND stripe added at x=1263.79 um (band) to pair with the VPWR stripe at x=1258.63 um (band)
+[INFO] b.program_store: VPWR stripe added at x=1279.82 um (array R) to pair with the VGND stripe at x=1274.19 um (array R)
+[INFO] b.program_store: array-every-other: array L: 8 pair positions, 2 held by the grid, +2 pairs (0 positions blocked by pins / rails)
+[INFO] b.program_store: array-every-other: array R: 7 pair positions, 3 held by the grid, +2 pairs (0 positions blocked by pins / rails)
+[INFO] b.program_store: array L: 4 pairs, band: 2 pairs, array R: 5 pairs; VPWR 11 / VGND 11 stripes for the 6 / 6 tile stripes crossing the macro
+[INFO] a.program_store: VPWR: 12 tile stripes replaced by 11 on the macro's tracks (3 via masters per rail crossing)
+[INFO] b.program_store: VPWR: 12 tile stripes replaced by 11 on the macro's tracks (3 via masters per rail crossing)
+[INFO] VPWR: 49 tile stripes kept, 22 full-height stripes added over macro pin columns
+[INFO] VPWR: 0 via / patch shapes removed from the 3.0 um bands beside 2 macro pin faces
+[INFO] VPWR: tidy: 0 redundant stripe segments dropped, 0 partial-height stripes extended to full height, 0 duplicate and 0 orphan pin boxes dropped, 49 stripes remain
+[INFO] a.program_store: VGND: 12 tile stripes replaced by 11 on the macro's tracks (3 via masters per rail crossing)
+[INFO] b.program_store: VGND: 12 tile stripes replaced by 11 on the macro's tracks (3 via masters per rail crossing)
+[INFO] VGND: 48 tile stripes kept, 22 full-height stripes added over macro pin columns
+[INFO] VGND: 0 via / patch shapes removed from the 3.0 um bands beside 2 macro pin faces
+[INFO] VGND: tidy: 0 redundant stripe segments dropped, 0 partial-height stripes extended to full height, 0 duplicate and 0 orphan pin boxes dropped, 48 stripes remain

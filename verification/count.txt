@@ -1,0 +1,3 @@
+one macro 31000
+routed 92393 devices in fillers 144062
+routed except fillers logic 122924 SRAM 62000 total 184924 ff 1506

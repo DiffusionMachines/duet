@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 253" width="960" height="506" role="img"><title>chip</title>
+<rect x="0" y="0" width="480" height="253" fill="#FFFFFF" stroke="none" stroke-width=".7"/>
+<rect x="4" y="0" width="202" height="19" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="105" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.7" fill="#191919" font-weight="700">Host SPI target</text>
+<rect x="274" y="0" width="202" height="19" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="375" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.7" fill="#191919" font-weight="700">SPI NOR reader + CRC</text>
+<polyline points="105,19 105,31" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="102.4,27.0 105,31 107.6,27.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="107.6,23.0 105,19 102.4,23.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="375,19 375,31" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="372.4,27.0 375,31 377.6,27.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<rect x="4" y="31" width="472" height="22" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="240" y="45.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#191919" font-weight="400">Shared command decoder     /     bank and page selection     /     status</text>
+<rect x="4" y="67" width="202" height="155" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="78" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.7" fill="#191919" font-weight="700">ENGINE A</text>
+<rect x="11" y="86" width="86" height="29" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="54.0" y="98.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Program SRAM</text>
+<text x="54.0" y="109.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">2 × 64 × 16 bits</text>
+<rect x="104" y="86" width="45" height="29" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="126.5" y="98.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">TX FIFO</text>
+<text x="126.5" y="109.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">32 bytes</text>
+<polyline points="126.5,53 126.5,86" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="123.9,82.0 126.5,86 129.1,82.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="126.5,115 126.5,129" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="123.9,125.0 126.5,129 129.1,125.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<rect x="154" y="86" width="45" height="29" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="176.5" y="98.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">RX FIFO</text>
+<text x="176.5" y="109.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">32 bytes</text>
+<polyline points="176.5,86 176.5,53" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="179.1,57.0 176.5,53 173.9,57.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="176.5,129 176.5,115" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="179.1,119.0 176.5,115 173.9,119.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="30,53 30,86" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="27.4,82.0 30,86 32.6,82.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<rect x="11" y="129" width="86" height="39" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="54.0" y="146.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Sequencer</text>
+<text x="54.0" y="157.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">PC, timer, counter</text>
+<rect x="109" y="129" width="90" height="39" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="154.0" y="146.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Shift registers</text>
+<text x="154.0" y="157.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">8-bit TX and RX</text>
+<polyline points="97,149 109,149" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="105.0,151.6 109,149 105.0,146.4" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="54,115 54,129" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="51.4,125.0 54,129 56.6,125.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="56.6,119.0 54,115 51.4,119.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<rect x="11" y="182" width="188" height="32" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="105.0" y="196.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Pin control and edge capture</text>
+<text x="105.0" y="207.4" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">Input sync, push-pull, open drain</text>
+<polyline points="54,168 54,182" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="51.4,178.0 54,182 56.6,178.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="56.6,172.0 54,168 51.4,172.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="154,168 154,182" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="151.4,178.0 154,182 156.6,178.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="156.6,172.0 154,168 151.4,172.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="82,214 82,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="79.4,229.0 82,233 84.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="84.6,218.0 82,214 79.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="97,214 97,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="94.4,229.0 97,233 99.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="99.6,218.0 97,214 94.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="112,214 112,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="109.4,229.0 112,233 114.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="114.6,218.0 112,214 109.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="127,214 127,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="124.4,229.0 127,233 129.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="129.6,218.0 127,214 124.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<text x="105" y="246" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.8" fill="#191919" font-weight="700">UIO 0–3</text>
+<rect x="274" y="67" width="202" height="155" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="402" y="79" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.7" fill="#191919" font-weight="700">ENGINE B</text>
+<rect x="383" y="86" width="86" height="29" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="426.0" y="98.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Program SRAM</text>
+<text x="426.0" y="109.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">2 × 64 × 16 bits</text>
+<rect x="331" y="86" width="45" height="29" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="353.5" y="98.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">RX FIFO</text>
+<text x="353.5" y="109.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">32 bytes</text>
+<polyline points="353.5,86 353.5,53" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="356.1,57.0 353.5,53 350.9,57.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="353.5,129 353.5,115" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="356.1,119.0 353.5,115 350.9,119.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<rect x="281" y="86" width="45" height="29" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="303.5" y="98.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">TX FIFO</text>
+<text x="303.5" y="109.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">32 bytes</text>
+<polyline points="303.5,53 303.5,86" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="300.9,82.0 303.5,86 306.1,82.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="303.5,115 303.5,129" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="300.9,125.0 303.5,129 306.1,125.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="450,53 450,86" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="447.4,82.0 450,86 452.6,82.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<rect x="383" y="129" width="86" height="39" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="426.0" y="146.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Sequencer</text>
+<text x="426.0" y="157.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">PC, timer, counter</text>
+<rect x="281" y="129" width="90" height="39" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="326.0" y="146.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Shift registers</text>
+<text x="326.0" y="157.9" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">8-bit TX and RX</text>
+<polyline points="383,149 371,149" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="375.0,146.4 371,149 375.0,151.6" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="426,115 426,129" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="423.4,125.0 426,129 428.6,125.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="428.6,119.0 426,115 423.4,119.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<rect x="281" y="182" width="188" height="32" fill="#FFFFFF" stroke="#656565" stroke-width=".7"/>
+<text x="375.0" y="196.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="400">Pin control and edge capture</text>
+<text x="375.0" y="207.4" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#353535" font-weight="400">Input sync, push-pull, open drain</text>
+<polyline points="426,168 426,182" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="423.4,178.0 426,182 428.6,178.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="428.6,172.0 426,168 423.4,172.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="326,168 326,182" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="323.4,178.0 326,182 328.6,178.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="328.6,172.0 326,168 323.4,172.0" fill="none" stroke="#353535" stroke-width="0.9"/>
+<polyline points="398,214 398,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="395.4,229.0 398,233 400.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="400.6,218.0 398,214 395.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="383,214 383,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="380.4,229.0 383,233 385.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="385.6,218.0 383,214 380.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="368,214 368,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="365.4,229.0 368,233 370.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="370.6,218.0 368,214 365.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="353,214 353,233" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="350.4,229.0 353,233 355.6,229.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="355.6,218.0 353,214 350.4,218.0" fill="none" stroke="#191919" stroke-width="0.9"/>
+<text x="375" y="246" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.8" fill="#191919" font-weight="700">UIO 4–7</text>
+<polyline points="199,100 281,100" fill="none" stroke="#191919" stroke-width="0.9"/>
+<polyline points="277.0,102.6 281,100 277.0,97.4" fill="none" stroke="#191919" stroke-width="0.9"/>
+<text x="240" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" fill="#191919" font-weight="700">Relay</text>
+<text x="240" y="112" text-anchor="middle" font-family="Arial,sans-serif" font-size="8.9" fill="#353535" font-weight="400">A RX to B TX</text>
+</svg>
