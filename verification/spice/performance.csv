@@ -1,7 +1,0 @@
-case,solver,hosts,ranks,status,elapsed,ns,accepted,rejected,linear_solves,solver_time,iterations,wall_seconds_to_1ns,wall_seconds_to_5ns,wall_seconds_to_10ns,wall_seconds_to_20ns,wall_seconds_to_30ns,wall_seconds_to_50ns,wall_seconds_to_70ns,wall_seconds_to_90ns,wall_seconds_to_100ns
-k2,KLU,2,8,PASS,4898.757,100.0,802.0,1.0,2949.0,3352.11,,211.93,1134.59,1400.63,1848.72,2282.86,3179.24,3823.47,4509.81,4898.757
-k4,KLU,4,16,PASS,3578.632,100.0,802.0,1.0,2949.0,2775.66,,156.94,839.84,1035.87,1357.93,1680.02,2324.32,2814.64,3304.93,3578.632
-k8,KLU,8,32,PASS,2981.544,100.0,802.0,1.0,2947.0,2492.75,,129.94,712.62,866.63,1132.65,1398.7,1944.82,2336.95,2757.14,2981.544
-a2,AztecOO,2,8,TIMEOUT,6652.039,45.2,,,,,,472.98,2855.46,3429.51,4437.62,5431.78,,,,
-a4,AztecOO,4,16,TIMEOUT,6650.007,45.2,,,,,,609.79,2757.09,3359.15,4493.26,5501.42,,,,
-a8,AztecOO,8,32,TIMEOUT,6652.031,35.3,,,,,,522.91,2939.15,3653.2,4913.33,5879.48,,,,

@@ -1,9 +1,0 @@
-Tile (0,0;1724.16,710.64) um. Found 2 SRAMs
-PASS m0 363040,156580 {'VDD!': 11, 'VDDARRAY!': 9, 'VSS!': 11} full-height, 2.81 um wide rail contacts
-PASS m0 1127360,156580 {'VDD!': 11, 'VDDARRAY!': 9, 'VSS!': 11} full-height, 2.81 um wide rail contacts
-PASS 45 distinct top-level metal nets, including VPWR and VGND
-PASS m0 363040,156580 56 SRAM supply pin shapes traced to the matching external rail
-PASS m0 1127360,156580 56 SRAM supply pin shapes traced to the matching external rail
-PASS 92393 cell placements including fillers and SRAMs
-PASS 13058 signal nets, 37150 terminals, no metal opens or shorts
-PASS 184788 cell supply terminals

@@ -5,16 +5,12 @@ __pycache__/
 .pytest_cache/
 *.fst
 *.vcd
-/run/
+/verification/run/
 /runs/
 /tt/
 /tt_submission/
 /src/user_config.json
 /user_config.json
-/fpga/kit/
-/fpga/result/
-/fpga/run
-/fpga/out.tar
 /src/config_merged.json
 *.fst.hier
 *.bin

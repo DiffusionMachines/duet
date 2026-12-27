@@ -2,7 +2,7 @@
 
 Duet is a programmable protocol emulator. Two independent engines share a 48 MHz clock. Each controls four pins and has two pages of 64 instructions. A hardware relay can forward received bytes from engine A to engine B without a host round trip.
 
-[Design paper](docs/Duet.pdf) · [Pinout and host commands](docs/info.md) · [Assembly](docs/info.md#programming) · [Test results](verification) · [GDS](gds/tt_um_duet_proto.gds) · [Precheck](verification/precheck/results.md)
+[Design paper](docs/Duet.pdf) · [Pinout and host commands](docs/info.md) · [Assembly](docs/info.md#programming) · [Verification](verification) · [Layout](docs/build.md) · [GDS](gds/tt_um_duet_proto.gds)
 
 ![Duet block diagram](docs/chip.svg)
 
@@ -27,8 +27,8 @@ The [examples](examples) are plain text. The [assembler](firmware/assembler.py) 
 
 [Python routines](firmware/protocols) build programs that depend on run-time parameters. The [host controller](firmware/host.py) handles SPI transfers and addressed I²C reads and writes.
 
-## Verification
+## Checks
 
-`make check` runs the software tests and checks the recorded simulations, layout reports and FPGA captures offline. See [build instructions](docs/build.md) for fresh runs.
+Run `make check` for the assembler, flash images, CAN frames and layout checksums. [Verification](verification) covers pin-level simulation and FPGA replay.
 
-The [RTL](src) targets IHP SG13CMOS5L in an 8 × 4 tile slot. The routed design passed all ten Tiny Tapeout prechecks. Board testing and shuttle review of SRAM power routing remain open.
+The [RTL](src) targets IHP SG13CMOS5L in an 8 × 4 tile slot. Board testing and shuttle review of the SRAM power routing remain open.

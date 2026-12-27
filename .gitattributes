@@ -1,11 +1,6 @@
 *.duet text eol=lf
 *.gds binary
-*.gz binary
 *.pdf binary
-*.capture -text
-*.stim -text
-*.expect -text
-*.csv -text
 *.v text eol=lf
 *.sv text eol=lf
 *.sh text eol=lf
