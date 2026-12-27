@@ -1,4 +1,4 @@
-# Timing in Duet assembly
+# Duet assembly
 
 From the repository root, run the assembler with Python 3.9 or later. It uses only the standard library.
 
@@ -10,7 +10,27 @@ From the repository root, run the assembler with Python 3.9 or later. It uses on
 
 Use `python3 duet assemble` if the executable bit is missing. Without a filename, the assembler builds [RX on A0](rx.duet) and [TX on B0](tx.duet), enables the relay and starts both banks. A single file clears its bank (A by default), loads page zero and starts it. CLEAR also disables the shared relay. Output is one 32-bit host word per line, or a complete binary boot image with `--flash`. Diagnostics go to stderr.
 
-## One UART transmitter, several speeds
+## Engine instructions
+
+Instructions occupy one line each. Pin numbers are local to the selected engine. A label ends in `:` and a comment starts with `#`.
+
+| Example | Effect |
+| --- | --- |
+| `SET P0 HIGH` | Drives a pin high. `LOW` drives low and `Z` releases it. |
+| `OUT P1 MSB` | Shifts one bit from the output register onto P1. |
+| `IN P2 LSB` | Shifts a pin sample into the input register. A trailing `SAVED` selects the captured sample. |
+| `PULL` | Loads a byte from TX. An empty queue raises fault E4. |
+| `PUSH` | Queues the input byte in RX and clears the shifter. A full queue raises E5. |
+| `REPEAT 8 {` | Repeats the lines up to a closing `}`. The engine has one loop counter. |
+| `JMP ready IF P0 HIGH` | Jumps on the indicated level. `JMP ready` always jumps. |
+| `WAIT TX_DATA` | Waits for a TX byte. Other conditions include `RX_SPACE`, pin levels and edges. |
+| `END 0x2A` | Stops with an 8-bit result and leaves the pin state unchanged. |
+
+`WAIT P0 LOW` waits indefinitely. `WAIT P0 LOW_BOUNDED` uses the host timeout. `WAIT P0 RISE` and `WAIT P0 FALL` require the matching edge pin in the host pin mode word. See [host commands](../../docs/info.md).
+
+The [SPI example](spi.duet) expects one TX byte before Start. The [test](../../test/test_nine.py) loads the page once and queues each byte before starting the engine. For a standalone image with a preloaded byte, `python3 firmware/build.py spi0 --flash` builds the mode 0 demo.
+
+## UART timing
 
 ```text
 .clock 48MHz

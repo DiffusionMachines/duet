@@ -21,6 +21,8 @@ cmp relay.bin examples/relay.bin
 
 The [receiver](firmware/asm/rx.duet) and [transmitter](firmware/asm/tx.duet) share one timing convention. At 48 MHz a bit lasts 24 execution ticks. The output instruction and loop branch consume two, leaving 22 for the delay. The assembler resolves the expression when the baud rate changes.
 
+The [SPI](firmware/asm/spi.duet), [I²C and 1-Wire](firmware/programs.py) examples use the same engine instructions. The [firmware builder](firmware/build.py) emits complete command streams for all three.
+
 ## Verification
 
 ```sh
