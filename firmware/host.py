@@ -2,10 +2,10 @@
 and return the low 16 MISO bits. One owner per bank, service mode off.
 """
 
-from .commands import DONE, FAULT, RUNNING, RX_VALID, TX_SPACE, Command, image, word
-from .isa import remap
-from .protocols.i2c import i2c_read, i2c_write
-from .protocols.spi import controller as spi_page
+from .commands import DONE, FAULT, RUNNING, RX_VALID, TX_SPACE, Command, word
+from .protocols.base import Engine
+from .protocols.i2c import I2C
+from .protocols.spi import SPI
 
 
 class Controller:
@@ -19,26 +19,20 @@ class Controller:
     async def command(self, op, data=0):
         return (await self.exchange(word(op, data, self.bank))) & 65535
 
-    async def _install(self, profile, pins, od, pages):
-        if len(set(pins)) != len(pins) or any(p not in range(4) for p in pins):
-            raise ValueError("use distinct local pins 0..3")
-        frames = [word(Command.CLEAR, bank=self.bank), word(Command.MODE, od, self.bank)]
-        for page, code in enumerate(pages):
-            frames.extend(image(remap(code, pins), self.bank, page))
+    async def _install(self, profile: str, pins: tuple[int, ...], engine: Engine):
+        frames = [word(Command.CLEAR, bank=self.bank), *engine.load(self.bank, pins)]
         self.profile = None
-        for x in frames:
-            await self.exchange(x)
+        for frame in frames:
+            await self.exchange(frame)
         self.profile = profile
 
     async def i2c(self, scl=0, sda=1, khz=400):
-        if scl not in range(4) or sda not in range(4):
-            raise ValueError("bad bus pin")
-        await self._install(
-            "i2c", [scl, sda], (1 << scl) | (1 << sda), [i2c_read(khz), i2c_write(khz)]
-        )
+        (engine,) = I2C(khz=khz).engines()
+        await self._install("i2c", (scl, sda), engine)
 
     async def spi(self, sck=0, mosi=1, miso=2, cs=3, mode=0):
-        await self._install("spi", [sck, mosi, miso, cs], 0, [spi_page(mode)])
+        (engine,) = SPI(mode=mode).engines()
+        await self._install("spi", (sck, mosi, miso, cs), engine)
 
     async def _run(self, profile, request, page, read):
         if self.profile != profile:

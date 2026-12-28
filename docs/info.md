@@ -85,6 +85,7 @@ A single page defaults to A. A file with explicit `.bank A` and `.bank B` sectio
 | `PULL` | Loads a byte from TX. An empty queue raises fault E4. |
 | `PUSH` | Queues the input byte in RX and clears the shifter. A full queue raises E5. |
 | `REPEAT 8 {` | Repeats the lines up to a closing `}`. The engine has one loop counter. |
+| `COUNT 8` and `NEXT bit` | Load the loop counter early and branch to `bit:` while iterations remain. These use the same counter as `REPEAT`. |
 | `JMP ready IF P0 HIGH` | Jumps on the indicated level. `JMP ready` always jumps. |
 | `WAIT TX_DATA` | Waits for a TX byte. Other conditions include `RX_SPACE`, pin levels and edges. |
 | `END 0x2A` | Stops with an 8-bit result and leaves the pin state unchanged. |

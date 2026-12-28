@@ -66,6 +66,12 @@ def compile_page(source, *, clock=None, baud=None, exact=False, report=None):
                     code.append(("WAIT", n, {"HIGH_BOUNDED": 1, "LOW_BOUNDED": 0}[parts[2]]))
             elif parts[0] == "WAIT":
                 code.extend(timing.delay(text[4:].strip(), line))
+            # A timed loop can preload its counter several ticks before the first bit.
+            elif parts[0] in ("COUNT", "NEXT") and len(parts) == 2:
+                if loop is not None:
+                    raise ValueError("Only one hardware counter")
+                value = int(parts[1], 0) if parts[0] == "COUNT" else parts[1]
+                code.append((parts[0], value))
             elif parts[0] == "REPEAT" and len(parts) == 3 and parts[2] == "{":
                 if loop is not None:
                     raise ValueError("Only one hardware counter")

@@ -1,6 +1,10 @@
 """Host framing and Duet firmware for a single Classical CAN base data frame."""
 
-from ..isa import TICK_HZ, assemble
+from pydantic import Field, field_validator
+
+from ..assembler import compile_page
+from ..isa import TICK_HZ
+from .base import Engine, Page, Protocol
 
 CRC_POLY = 0x4599
 CRC_MASK = 0x7FFF
@@ -28,64 +32,86 @@ def pack(wire):
     return bytes(int(padded[k : k + 8], 2) for k in range(0, len(padded), 8))
 
 
+class CAN(Protocol):
+    """A0 TXD, A1 RXD for arbitration. B0 listens to the same or a separate RXD."""
+
+    rate: int = Field(default=1_000_000, gt=0, le=1_000_000)
+    length: int = Field(ge=1, le=32, description="Packed frame length in bytes")
+
+    @field_validator("rate")
+    @classmethod
+    def whole_ticks(cls, rate: int) -> int:
+        if TICK_HZ % rate:
+            raise ValueError("bit rate must divide the instruction clock")
+        return rate
+
+    def engines(self) -> tuple[Engine, Engine]:
+        return Engine(self.transmit()), Engine(listen(self.rate))
+
+    def transmit(self) -> Page:
+        """Check bus idle, arbitrate every bit at 75% and then sample ACK."""
+        ticks = TICK_HZ // self.rate
+        sample = 3 * ticks // 4
+        bits = []
+        for bit in range(8):
+            # NEXT and PULL use two ticks between bytes.
+            tail = ticks - sample - 1 - (2 if bit == 7 else 0)
+            bits.append(f"""
+                OUT P0 MSB
+                WAIT {sample - 2}
+                JMP check{bit} IF P0 HIGH
+                JMP rest{bit}
+            check{bit}:
+                JMP overridden IF P1 LOW
+            rest{bit}:
+                WAIT {tail}
+            """)
+        return compile_page(f"""
+            SET P0 HIGH
+            REPEAT 11 {{
+                JMP busy IF P1 LOW
+                WAIT {ticks - 2}
+            }}
+            REPEAT {self.length} {{
+                PULL
+                {"".join(bits)}
+            }}
+            WAIT {sample + 1}
+            JMP noack IF P1 HIGH
+            WAIT {ticks * 12 - sample - 1}
+            END
+        noack:
+            END 1
+        overridden:
+            END 2
+        busy:
+            END 3
+        """)
+
+
 def tx(rate, length):
-    # A0 drives the transceiver's TXD. Read A0 pad feedback and A1 RXD.
-    # Sample RXD at 75%. Exit on a recessive bit overridden by a dominant one.
-    period = TICK_HZ // rate
-    if period * rate != TICK_HZ or period < 24 or not 1 <= length <= 32:
-        raise ValueError("invalid rate or length")
-    sample = 3 * period // 4
-    code = [
-        ("SET", 1, 1),
-        ("COUNT", 11),
-        "idle:",
-        ("IF", 1, 0, "busy"),
-        ("DELAY", period - 2),
-        ("NEXT", "idle"),
-        ("COUNT", length),
-        "byte:",
-        ("PULL",),
-    ]
-    for n in range(8):
-        code += [
-            ("OUT", 0, 0),
-            ("DELAY", sample - 2),
-            ("IF", 0, 1, f"check{n}"),
-            ("JUMP", f"rest{n}"),
-            f"check{n}:",
-            ("IF", 1, 0, "overridden"),
-            f"rest{n}:",
-            ("DELAY", period - sample - 1 - (2 if n == 7 else 0)),
-        ]
-    code += [
-        ("NEXT", "byte"),
-        ("DELAY", sample + 1),
-        ("IF", 1, 1, "noack"),
-        ("DELAY", period * 12 - sample - 1),
-        ("END", 0),
-        "noack:",
-        ("END", 1),
-        "overridden:",
-        ("END", 2),
-        "busy:",
-        ("END", 3),
-    ]
-    return assemble(code)
+    return CAN(rate=rate, length=length).transmit()
 
 
-def listen(rate):
-    # B0 receives the same RXD, or an independent peer. Capture 136 bits.
-    period = TICK_HZ // rate
-    code = [
-        ("COUNT", CAPTURE_BYTES),
-        ("WAIT", 0, 1),
-        ("WAIT", 0, 0),
-        ("DELAY", period // 2 - 1),
-        "byte:",
-    ]
-    for n in range(8):
-        code += [("IN", 0, 0), ("DELAY", period - 1 - (2 if n == 7 else 0))]
-    return assemble(code + [("PUSH",), ("NEXT", "byte"), ("END", 0)])
+def listen(rate: int) -> Page:
+    """Capture 136 bits from the first falling edge. PUSH and NEXT cost two ticks."""
+    if not 0 < rate <= 1_000_000 or TICK_HZ % rate:
+        raise ValueError("invalid CAN bit rate")
+    ticks = TICK_HZ // rate
+    sample = f"IN P0 MSB\nWAIT {ticks - 1}\n"
+    return compile_page(f"""
+        COUNT {CAPTURE_BYTES}
+        WAIT P0 HIGH_BOUNDED
+        WAIT P0 LOW_BOUNDED
+        WAIT {ticks // 2 - 1}
+    byte:
+        {sample * 7}
+        IN P0 MSB
+        WAIT {ticks - 3}
+        PUSH
+        NEXT byte
+        END
+    """)
 
 
 def parse(bits):

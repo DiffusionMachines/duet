@@ -1,32 +1,42 @@
 """Host routines. Supply an async exchange(u32) returning the response low 16 bits."""
 
-from ..commands import DONE, FAULT, RUNNING, RX_VALID, TX_SPACE, Command, image, word
-from ..isa import assemble
-from .spi import CLOCK_HIGH, CLOCK_LOW, CS, MISO, MOSI, OUTPUTS
+from ..assembler import compile_page
+from ..commands import DONE, FAULT, RUNNING, RX_VALID, TX_SPACE, Command, word
+from .base import Engine, Protocol
+from .spi import CS_HIGH, OUTPUTS
 
-# Bank A mode 0. Page 0 clocks one byte, leaving CS low, SCK low.
-# Page 1 ends a frame (and provides the initial idle state).
-SHIFT = assemble(
-    [
-        ("PULL",),
-        ("COUNT", 8),
-        ("SET", OUTPUTS, 0),
-        ("DELAY", 1),
-        "bit:",
-        ("OUT", MOSI, 0),
-        ("DELAY", 9),
-        CLOCK_HIGH,
-        ("DELAY", 1),
-        ("IN", MISO, 0),
-        ("DELAY", 9),
-        CLOCK_LOW,
-        ("NEXT", "bit"),
-        ("DELAY", 10),
-        ("PUSH",),
-        ("END", 0),
-    ]
-)
-IDLE = assemble([("SET", OUTPUTS, 1 << CS), ("END", 0)])
+
+# Page 0 leaves CS low. Page 1 terminates a frame and restores idle.
+SHIFT = compile_page(f"""
+    PULL
+    COUNT 8
+    SET {OUTPUTS} 0
+    WAIT 1
+bit:
+    OUT P1 MSB
+    WAIT 9
+    SET P0 HIGH
+    WAIT 1
+    IN P2 MSB
+    WAIT 9
+    SET P0 LOW
+    NEXT bit
+    WAIT 10
+    PUSH
+    END
+""")
+IDLE = compile_page(f"""
+    SET {OUTPUTS} {CS_HIGH}
+    END
+""")
+
+
+class FlashProgram(Protocol):
+    """SPI NOR, mode 0, two pages on engine A."""
+
+    def engines(self) -> tuple[Engine]:
+        return (Engine(SHIFT, IDLE),)
+
 
 READ_STATUS = 0x05
 READ_DATA = 0x03
@@ -40,7 +50,7 @@ class Flash:
         self.exchange = exchange
 
     async def install(self):
-        for cmd in [word(Command.CLEAR), *image(SHIFT), *image(IDLE, page=1)]:
+        for cmd in FlashProgram().setup():
             await self.exchange(cmd)
         await self.run(1)
 

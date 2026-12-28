@@ -51,11 +51,11 @@ Xyce ran 38 simulations per corner on selected clock, memory, reset and output c
 
 ## Reproduce the repository checks
 
-Run from the repository root with Python 3.10+ and `shasum`. The [simulation suites](sim) use Icarus Verilog and [cocotb](sim/requirements.txt). For RTL and gates, set `PDK_ROOT` to the parent of `ihp-sg13cmos5l`.
+Run from the repository root with Python 3.10+ and `shasum`. Install the [protocol dependencies](../firmware/requirements.txt) for `make check` and `make replay`. The [simulation suites](sim) use Icarus Verilog and cocotb. Install both Python requirements in the simulator’s environment with `python3 -m pip install -r verification/sim/requirements.txt`. For RTL and gates, set `PDK_ROOT` to the parent of `ihp-sg13cmos5l` for the [recorded PDK](../gds/pdk.json).
 
 | Command | Coverage |
 | --- | --- |
-| `make check` | [12 software tests](software), 18,288 CAN frames and layout checksums |
+| `make check` | [18 software tests](software), 18,288 CAN frames and layout checksums |
 | `make -j4 rtl` | RTL with IHP SRAM |
 | `make -j4 fpga` | RTL with inferred memory |
 | `make -j4 gates` | Routed netlist |

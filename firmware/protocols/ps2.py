@@ -1,8 +1,8 @@
 """PS/2 host helpers for Duet. A0=clock, A1=data, both open drain."""
 
-from ..isa import assemble
+from ..assembler import compile_page
+from .base import Engine, Page, Protocol
 
-CLOCK, DATA = 0, 1
 SAMPLE_TICKS = 360  # 15 us at 48 MHz
 
 
@@ -22,61 +22,72 @@ def checked_rx(result, fifo):
     return fifo[0]
 
 
+class PS2(Protocol):
+    """Device-clocked frames. The host computes and checks the parity byte."""
+
+    def engines(self) -> tuple[Engine]:
+        return (Engine(self.receive(), self.command(), open_drain=0b11, timeout=3600),)
+
+    def receive(self) -> Page:
+        falling = "WAIT P0 HIGH_BOUNDED\nWAIT P0 LOW_BOUNDED"
+        sample = f"{falling}\nIN P1 LSB"
+        return compile_page(f"""
+            {falling}
+            JMP bad IF P1 HIGH
+            REPEAT 8 {{
+                {sample}
+            }}
+            PUSH
+            {sample}
+            PUSH
+            {falling}
+            JMP bad IF P1 LOW
+            END
+        bad:
+            END 1
+        """)
+
+    def command(self) -> Page:
+        """Request to send, shift eight bits and parity, then check the link ACK."""
+        send_bit = f"""
+            WAIT P0 LOW_BOUNDED
+            WAIT {SAMPLE_TICKS}
+            OUT P1 LSB
+            WAIT P0 HIGH_BOUNDED
+        """
+        return compile_page(f"""
+            PULL
+            COUNT 8
+            SET 0b11 0b10
+            WAIT 110us
+            SET P1 LOW
+            WAIT 8us
+            SET P0 HIGH
+            WAIT P0 HIGH_BOUNDED
+        byte:
+            {send_bit}
+            NEXT byte
+            PULL
+            {send_bit}
+            WAIT P0 LOW_BOUNDED
+            WAIT {SAMPLE_TICKS}
+            SET P1 HIGH
+            WAIT P0 HIGH_BOUNDED
+            WAIT P0 LOW_BOUNDED
+            WAIT {SAMPLE_TICKS}
+            JMP no_ack IF P1 HIGH
+            WAIT P0 HIGH_BOUNDED
+            WAIT P1 HIGH_BOUNDED
+            END
+        no_ack:
+            WAIT P0 HIGH_BOUNDED
+            END 2
+        """)
+
+
 def command_page():
-    """Drive request-to-send, then follow device clock through link ACK."""
-    send_bit = [("WAIT", CLOCK, 0), ("DELAY", SAMPLE_TICKS), ("OUT", DATA, 1), ("WAIT", CLOCK, 1)]
-    return assemble(
-        [
-            ("PULL",),
-            ("COUNT", 8),
-            ("SET", 3, 2),
-            ("DELAY", 2640),  # Clock low for 110 us before data
-            ("SET", 2, 0),
-            ("DELAY", 192),  # Start low 8 us before clock release
-            ("SET", 1, 1),
-            ("WAIT", CLOCK, 1),
-            "byte:",
-            *send_bit,
-            ("NEXT", "byte"),
-            ("PULL",),
-            *send_bit,  # Host-computed odd parity in bit zero
-            ("WAIT", CLOCK, 0),
-            ("DELAY", SAMPLE_TICKS),
-            ("SET", 2, 2),
-            ("WAIT", CLOCK, 1),  # Stop
-            ("WAIT", CLOCK, 0),
-            ("DELAY", SAMPLE_TICKS),
-            ("IF", DATA, 1, "no_ack"),
-            ("WAIT", CLOCK, 1),
-            ("WAIT", 1, 1),
-            ("END", 0),
-            "no_ack:",
-            ("WAIT", CLOCK, 1),
-            ("END", 2),
-        ]
-    )
+    return PS2().command()
 
 
 def ps2_rx():
-    # Device to host. Push data and parity separately. Host checks odd parity.
-    sample = [("WAIT", CLOCK, 1), ("WAIT", CLOCK, 0), ("IN", DATA, 1)]
-    return assemble(
-        [
-            ("WAIT", CLOCK, 1),
-            ("WAIT", CLOCK, 0),
-            ("IF", DATA, 1, "bad"),
-            ("COUNT", 8),
-            "bit:",
-            *sample,
-            ("NEXT", "bit"),
-            ("PUSH",),
-            *sample,
-            ("PUSH",),
-            ("WAIT", CLOCK, 1),
-            ("WAIT", CLOCK, 0),
-            ("IF", DATA, 0, "bad"),
-            ("END", 0),
-            "bad:",
-            ("END", 1),
-        ]
-    )
+    return PS2().receive()

@@ -5,8 +5,8 @@ macro (see odb_stripes.py for what the step does and why).
 Based on Ken Pettit's librelane_plugin_prism_pdn.py from
 https://github.com/kdp1965/ihp-um-janestreet-prism.
 
-LibreLane loads this file automatically, as it imports any librelane_plugin_*
-module from the directory it runs in (the repository root). The "meta" block
+The harden target links this module into LibreLane’s working directory
+for the duration of the build. The "meta" block
 in src/config.json runs the step right after OpenROAD.GeneratePDN.
 """
 import os
@@ -16,7 +16,7 @@ from librelane.config import Variable
 from librelane.steps import Step
 from librelane.steps.odb import OdbpyStep
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
 
 
 @Step.factory.register()

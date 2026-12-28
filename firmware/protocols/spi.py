@@ -1,81 +1,134 @@
-"""SPI controller modes 0–3 and unrolled mode 0 transfers at 6 or 12 MHz."""
+"""SPI controller. P0 SCK, P1 MOSI, P2 MISO, P3 active-low select."""
 
-from ..commands import START_A, START_BOTH, Command, image, word
-from ..isa import assemble
+from typing import Literal
 
-SCK, MOSI, MISO, CS = 0, 1, 2, 3
-OUTPUTS = (1 << SCK) | (1 << MOSI) | (1 << CS)
-SELECT = ("SET", 1 << CS, 0)
-DESELECT = ("SET", 1 << CS, 1 << CS)
-CLOCK_HIGH = ("SET", 1 << SCK, 1 << SCK)
-CLOCK_LOW = ("SET", 1 << SCK, 0)
+from pydantic import Field
+
+from ..assembler import compile_page
+from ..commands import A, B, START_A, START_BOTH, Command, word
+from .base import Engine, Page, Protocol
+
+OUTPUTS = 0b1011
+CS_HIGH = 0b1000
+
+
+class SPI(Protocol):
+    mode: int = Field(default=0, ge=0, le=3)
+
+    def engines(self) -> tuple[Engine]:
+        return (Engine(self.transfer(), open_drain=0),)
+
+    def transfer(self) -> Page:
+        """One byte, MSB first. Each half-cycle lasts twelve ticks."""
+        idle = self.mode >> 1
+        leading, trailing = ("LOW", "HIGH") if idle else ("HIGH", "LOW")
+        if self.mode & 1:
+            shift = f"""
+                WAIT 11
+            bit:
+                SET P0 {leading}
+                OUT P1 MSB
+                WAIT 10
+                SET P0 {trailing}
+                WAIT 1
+                IN P2 MSB
+                WAIT 8
+                NEXT bit
+            """
+        else:
+            shift = f"""
+                WAIT 1
+            bit:
+                OUT P1 MSB
+                WAIT 9
+                SET P0 {leading}
+                WAIT 1
+                IN P2 MSB
+                WAIT 9
+                SET P0 {trailing}
+                NEXT bit
+            """
+        return compile_page(f"""
+            SET {OUTPUTS} {CS_HIGH | idle}
+            PULL
+            COUNT 8
+            SET P3 LOW
+            {shift}
+            WAIT 10
+            SET P3 HIGH
+            PUSH
+            END
+        """)
+
+
+class FastSPI(Protocol):
+    """Mode 0. At 12 MHz, A supplies the clock and B shifts both data lines."""
+
+    mhz: Literal[6, 12] = 6
+
+    def engines(self) -> tuple[Engine] | tuple[Engine, Engine]:
+        if self.mhz == 6:
+            bit = """
+                OUT P1 MSB
+                SET P0 HIGH
+                IN P2 MSB
+                SET P0 LOW
+            """
+            transfer = compile_page(f"""
+                SET {OUTPUTS} {CS_HIGH}
+                PULL
+                SET P3 LOW
+                {bit * 8}
+                PUSH
+                SET P3 HIGH
+                END
+            """)
+            return (Engine(transfer),)
+
+        pulse = "SET P0 HIGH\nSET P0 LOW\n"
+        clock = compile_page(f"""
+            SET 0b1001 {CS_HIGH}
+            SET P3 LOW
+            WAIT 2
+            {pulse * 8}
+            WAIT 1
+            SET P3 HIGH
+            END
+        """)
+        # B0 MOSI, B1 MISO. The ninth sample compensates for input synchronization.
+        shift = "OUT P0 MSB\nIN P1 MSB\n"
+        data = compile_page(f"""
+            PULL
+            WAIT 2
+            {shift * 8}
+            WAIT 1
+            IN P1 MSB
+            PUSH
+            END
+        """)
+        return Engine(clock), Engine(data)
+
+    def start(self, value: int) -> list[int]:
+        if not 0 <= value <= 255:
+            raise ValueError("SPI sends one byte per transfer")
+        split = self.mhz == 12
+        return [
+            word(Command.TX, value, B if split else A),
+            word(Command.START, START_BOTH if split else START_A),
+        ]
 
 
 def controller(mode):
-    # P0=SCK P1=MOSI P2=MISO P3=CS#. MSB first, 12 ticks per half cycle.
-    if mode not in range(4):
-        raise ValueError(mode)
-    idle = mode >> 1
-    lead, trail = (CLOCK_LOW, CLOCK_HIGH) if idle else (CLOCK_HIGH, CLOCK_LOW)
-    seq = [("SET", OUTPUTS, (1 << CS) | idle), ("PULL",), ("COUNT", 8), SELECT]
-    if mode & 1:
-        seq += [
-            ("DELAY", 11),
-            "bit:",
-            lead,
-            ("OUT", MOSI, 0),
-            ("DELAY", 10),
-            trail,
-            ("DELAY", 1),
-            ("IN", MISO, 0),
-            ("DELAY", 8),
-            ("NEXT", "bit"),
-        ]
-    else:
-        seq += [
-            ("DELAY", 1),
-            "bit:",
-            ("OUT", MOSI, 0),
-            ("DELAY", 9),
-            lead,
-            ("DELAY", 1),
-            ("IN", MISO, 0),
-            ("DELAY", 9),
-            trail,
-            ("NEXT", "bit"),
-        ]
-    return assemble(seq + [("DELAY", 10), DESELECT, ("PUSH",), ("END", 0)])
+    return SPI(mode=mode).transfer()
 
 
 def fast_pages(mhz):
-    if mhz == 6:
-        # SCK A0, MOSI A1, MISO A2, active-low select A3.
-        bit = [("OUT", MOSI, 0), CLOCK_HIGH, ("IN", MISO, 0), CLOCK_LOW]
-        a = [("SET", OUTPUTS, 1 << CS), ("PULL",), SELECT] + bit * 8
-        a += [("PUSH",), DESELECT, ("END", 0)]
-        return [assemble(a)]
-    if mhz == 12:
-        # A0 SCK, A3 select, B0 MOSI, B1 MISO. Both start on the same GO.
-        a = [("SET", 9, 8), SELECT, ("DELAY", 2)]
-        a += [CLOCK_HIGH, CLOCK_LOW] * 8
-        a += [("DELAY", 1), DESELECT, ("END", 0)]
-        # Update MOSI on falling edges. The two input flops delay MISO
-        # by one instruction tick. Each IN sees the level immediately
-        # before the previous falling edge. Discard the leading sample
-        # by shifting a ninth time after clock 8 while CS is still low.
-        b = [("PULL",), ("DELAY", 2)] + [("OUT", 0, 0), ("IN", 1, 0)] * 8
-        b += [("DELAY", 1), ("IN", 1, 0), ("PUSH",), ("END", 0)]
-        return [assemble(a), assemble(b)]
-    raise ValueError(mhz)
+    return [engine.primary for engine in FastSPI(mhz=mhz).engines()]
 
 
 def setup(mhz):
-    pages = fast_pages(mhz)
-    return [word(Command.CLEAR, bank=b) for b in range(len(pages))] + [
-        x for b, p in enumerate(pages) for x in image(p, b)
-    ]
+    return FastSPI(mhz=mhz).setup()
 
 
 def start(mhz, tx):
-    bank = int(mhz == 12)
-    return [word(Command.TX, tx, bank), word(Command.START, START_BOTH if bank else START_A)]
+    return FastSPI(mhz=mhz).start(tx)

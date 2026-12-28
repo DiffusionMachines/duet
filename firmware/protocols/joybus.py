@@ -1,57 +1,60 @@
-"""Joybus polling on A0 at 48 MHz. The pin needs an external pull-up."""
+"""Joybus polling on A0. Open drain with an external pull-up."""
 
-from ..commands import Command, image, word
-from ..isa import TICK_HZ, assemble
+from ..assembler import compile_page
+from ..commands import B, Command, word
+from ..isa import TICK_HZ
+from .base import Engine, Page, Protocol
 
 TICKS_PER_US = TICK_HZ // 1_000_000
 BIT_TICKS = 4 * TICKS_PER_US
 SHORT = TICKS_PER_US - 1
 LONG = BIT_TICKS - TICKS_PER_US - 1
-REPLY_BYTES = 4
 TIMEOUT_TICKS = 20 * TICKS_PER_US
 
 
+class Joybus(Protocol):
+    def engines(self) -> tuple[Engine]:
+        return (Engine(self.poll(), open_drain=1, timeout=TIMEOUT_TICKS),)
+
+    def poll(self) -> Page:
+        """Send seven zeros, one and stop. Sample four reply bytes at mid-bit."""
+        read_byte = f"""
+            REPEAT 8 {{
+                WAIT P0 LOW_BOUNDED
+                WAIT {BIT_TICKS // 2 - 1}
+                IN P0 MSB
+                WAIT P0 HIGH_BOUNDED
+            }}
+            PUSH
+        """
+        return compile_page(f"""
+            WAIT P0 HIGH_BOUNDED
+            REPEAT 7 {{
+                SET P0 LOW
+                WAIT {LONG}
+                SET P0 HIGH
+                WAIT {SHORT - 1}
+            }}
+            SET P0 LOW
+            WAIT {SHORT}
+            SET P0 HIGH
+            WAIT {LONG}
+            SET P0 LOW
+            WAIT {SHORT}
+            SET P0 HIGH
+            WAIT P0 HIGH_BOUNDED
+            {read_byte * 4}
+            WAIT P0 LOW_BOUNDED
+            WAIT P0 HIGH_BOUNDED
+            END
+        """)
+
+
 def program():
-    # One instruction tick = 1/24 microsecond. Open-drain SET high releases.
-    low, release = ("SET", 1, 0), ("SET", 1, 1)
-    code = [
-        ("WAIT", 0, 1),
-        ("COUNT", 7),
-        "zero:",
-        low,
-        ("DELAY", LONG),
-        release,
-        ("DELAY", SHORT - 1),
-        ("NEXT", "zero"),
-        low,
-        ("DELAY", SHORT),
-        release,
-        ("DELAY", LONG),  # final bit of poll 0x01
-        low,
-        ("DELAY", SHORT),
-        release,  # host stop
-        ("WAIT", 0, 1),
-    ]
-    for i in range(REPLY_BYTES):
-        label = f"byte{i}"
-        code += [
-            ("COUNT", 8),
-            label + ":",
-            ("WAIT", 0, 0),
-            ("DELAY", BIT_TICKS // 2 - 1),
-            ("IN", 0, 0),
-            ("WAIT", 0, 1),
-            ("NEXT", label),
-            ("PUSH",),
-        ]
-    # Require a final low pulse and return to idle, without validating its width.
-    return assemble(code + [("WAIT", 0, 0), ("WAIT", 0, 1), ("END", 0)])
+    return Joybus().poll()
 
 
 def setup():
-    return [
-        word(Command.CLEAR),
-        word(Command.CLEAR, bank=1),
-        word(Command.MODE, 1),
-        word(Command.TIMEOUT, TIMEOUT_TICKS),
-    ] + image(program())
+    # The original standalone demo also clears the unused bank.
+    clear, *load = Joybus().setup()
+    return [clear, word(Command.CLEAR, bank=B), *load]

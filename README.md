@@ -25,7 +25,24 @@ The [examples](examples) are plain text. The [assembler](firmware/assembler.py) 
 | [target.duet](examples/target.duet) | Respond to an external SPI clock with `0x9B`. |
 | [onewire.duet](examples/onewire.duet) | Send Read ROM and sample the first byte from one 1-Wire device. |
 
-[Python routines](firmware/protocols) build programs that depend on run-time parameters. The [host controller](firmware/host.py) handles SPI transfers and addressed I²C reads and writes.
+## Configure a protocol in Python
+
+Install the protocol models with `python3 -m pip install -r firmware/requirements.txt` in a Python 3.10+ virtual environment. The [protocols](firmware/protocols) share a [Pydantic base class](firmware/protocols/base.py) and use the same assembly syntax as the examples.
+
+```python
+from firmware.protocols.spi import FastSPI
+from firmware.protocols.uart import UART
+
+# Load both UART engines, enable the relay and start them together.
+relay = UART(baud=115_200, mode="relay").boot()
+
+# Alternatively, load SPI once and start a transfer for each byte.
+spi = FastSPI(mhz=12)
+configure = spi.setup()
+transfer = spi.start(0x53)
+```
+
+Each list contains 32-bit host commands in wire order. Send each word as a separate SPI frame, most significant bit first. The [host controller](firmware/host.py) handles pin assignments, status polling, SPI transfers and addressed I²C reads and writes.
 
 ## Checks
 

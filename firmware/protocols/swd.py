@@ -1,85 +1,85 @@
-"""SWD controller read for one Duet engine, SWCLK=P0 and SWDIO=P1.
+"""Single-peer SWD reads. P0 SWCLK, P1 SWDIO. Idle clock high."""
 
-The host supplies a read header and checks the captured response. The firmware
-handles the direction changes, both turnaround cycles and the ACK fork in real
-time. SWCLK rests high. One instruction slot is two 48 MHz clocks.
-"""
+from ..assembler import compile_page
+from .base import Engine, Page, Protocol
 
-from ..isa import assemble
 
-LOW = ("SET", 1, 0)
-HIGH = ("SET", 1, 1)
-PAD = ("DELAY", 1)
+class SWD(Protocol):
+    def engines(self) -> tuple[Engine]:
+        return (Engine(self.reset(), self.read()),)
+
+    def reset(self) -> Page:
+        """56 ones followed by eight idle cycles."""
+        return compile_page("""
+            SET 0b11 0b10
+            REPEAT 56 {
+                WAIT 1
+                SET P0 HIGH
+                WAIT 1
+                SET P0 LOW
+            }
+            SET P1 LOW
+            REPEAT 8 {
+                SET P0 LOW
+                WAIT 1
+                SET P0 HIGH
+            }
+            WAIT 1
+            END
+        """)
+
+    @staticmethod
+    def _receive(bits: int) -> str:
+        return f"""
+            REPEAT {bits} {{
+                SET P0 LOW
+                IN P1 LSB
+                SET P0 HIGH
+            }}
+            PUSH
+        """
+
+    def read(self) -> Page:
+        # Only OK has ACK bit zero set. Read ACK + data + parity, or just ACK.
+        response = self._receive(8) * 4 + self._receive(4)
+        return compile_page(f"""
+            PULL
+            REPEAT 8 {{
+                SET P0 LOW
+                OUT P1 LSB
+                SET P0 HIGH
+            }}
+            SET P1 Z
+            SET P0 LOW
+            WAIT 1
+            SET P0 HIGH
+            WAIT 2
+            JMP nack IF P1 LOW
+            {response}
+            JMP turn
+        nack:
+            {self._receive(3)}
+        turn:
+            SET P0 LOW
+            WAIT 1
+            SET P0 HIGH
+            WAIT 1
+            REPEAT 8 {{
+                SET P0 LOW
+                SET P1 LOW
+                SET P0 HIGH
+            }}
+            WAIT 1
+            END
+        """)
 
 
 def line_reset():
-    """For a single peer already in SWD mode, followed by eight idle cycles."""
-    return assemble(
-        [
-            ("SET", 3, 2),
-            ("COUNT", 56),
-            "ones:",
-            PAD,
-            HIGH,
-            PAD,
-            LOW,
-            ("NEXT", "ones"),
-            ("SET", 2, 0),
-            ("COUNT", 8),
-            "zeros:",
-            LOW,
-            PAD,
-            HIGH,
-            ("NEXT", "zeros"),
-            PAD,
-            ("END", 0),
-        ]
-    )
+    return SWD().reset()
 
 
 def read_page():
-    # Reuse the shifter for eight-bit groups spanning ACK and data. PUSH
-    # clears the shifter. A short final group is left-aligned in the FIFO.
-    def receive(label, width):
-        return [("COUNT", width), label + ":", LOW, ("IN", 1, 1), HIGH, ("NEXT", label), ("PUSH",)]
-
-    code = [
-        ("PULL",),
-        ("COUNT", 8),
-        "header:",
-        LOW,
-        ("OUT", 1, 1),
-        HIGH,
-        ("NEXT", "header"),
-        ("Z", 2),
-        LOW,
-        PAD,
-        HIGH,
-        ("DELAY", 2),
-        # For legal ACKs, only OK has LSB=1. Wait and Fault have no data
-        # phase with overrun reporting off. The host checks all three bits.
-        ("IF", 1, 0, "nack"),
-    ]
-    for i, width in enumerate([8, 8, 8, 8, 4]):
-        code += receive("group" + str(i), width)
-    code += [("JUMP", "turn")]
-    code += ["nack:"] + receive("short", 3)
-    code += [
-        "turn:",
-        LOW,
-        PAD,
-        HIGH,
-        PAD,
-        ("COUNT", 8),
-        "idle:",
-        LOW,
-        ("SET", 2, 0),
-        HIGH,
-        ("NEXT", "idle"),
-        PAD,
-        ("END", 0),
-    ]
-    return assemble(code)
+    return SWD().read()
 
 
 def dp_read_request(address):
