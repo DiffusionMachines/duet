@@ -8,12 +8,12 @@ from pathlib import Path
 from firmware.assembler import compile_page, compile_program, example
 from firmware.boot_image import unpack
 
-root = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def cli(*args):
     return subprocess.run(
-        [sys.executable, "-B", str(root / "duet"), "assemble", *args],
+        [sys.executable, "-B", str(ROOT / "duet"), "assemble", *args],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -21,7 +21,7 @@ def cli(*args):
 
 class Assembler(unittest.TestCase):
     def test_reference_relay(self):
-        self.assertEqual(cli().stdout, cli(root / "examples/relay.duet").stdout)
+        self.assertEqual(cli().stdout, cli(ROOT / "examples/relay.duet").stdout)
         self.assertEqual(unpack(cli("--flash").stdout), example("relay"))
 
     def test_loader(self):
@@ -119,7 +119,7 @@ class Assembler(unittest.TestCase):
 
     def test_cli_overrides_and_errors(self):
         args = [
-            str(root / "examples/bringup.duet"),
+            str(ROOT / "examples/bringup.duet"),
             "--clock",
             "48MHz",
             "--baud",

@@ -1,2 +1,0 @@
--r ../../firmware/requirements.txt
-cocotb==2.1.0

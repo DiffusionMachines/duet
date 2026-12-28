@@ -51,14 +51,15 @@ Xyce ran 38 simulations per corner on selected clock, memory, reset and output c
 
 ## Reproduce the repository checks
 
-Run from the repository root with Python 3.10+ and `shasum`. Install the [protocol dependencies](../firmware/requirements.txt) for `make check` and `make replay`. The [simulation suites](sim) use Icarus Verilog and cocotb. Install both Python requirements in the simulator’s environment with `python3 -m pip install -r verification/sim/requirements.txt`. For RTL and gates, set `PDK_ROOT` to the parent of `ihp-sg13cmos5l` for the [recorded PDK](../gds/pdk.json).
+Run from the repository root with [uv](https://docs.astral.sh/uv/). The [locked environment](../uv.lock) separates the [software tests](../tests) from the optional cocotb simulator dependencies. Simulation and replay require Icarus Verilog. For cocotb, use a standalone installation so that `vvp` uses the project's Python environment. For RTL and gates, set `PDK_ROOT` to the parent of `ihp-sg13cmos5l` for the [recorded PDK](../gds/pdk.json).
 
 | Command | Coverage |
 | --- | --- |
-| `make check` | [18 software tests](software), 18,288 CAN frames and layout checksums |
-| `make -j4 rtl` | RTL with IHP SRAM |
-| `make -j4 fpga` | RTL with inferred memory |
-| `make -j4 gates` | Routed netlist |
+| `uv run --locked pytest` | Assembly, flash images, protocol models and 18,288 CAN frames |
+| `make check` | Software tests and layout input checksums with `shasum` |
+| `uv run --locked --group sim make -j4 rtl` | RTL with IHP SRAM |
+| `uv run --locked --group sim make -j4 fpga` | RTL with inferred memory |
+| `uv run --locked --group sim make -j4 gates` | Routed netlist |
 | `make replay` | [UART trace comparison](fpga) |
 
 The extended simulations and SPICE waveforms are in the separate validation archive.

@@ -20,10 +20,4 @@ python3 tt/precheck/precheck.py --gds "$PWD/tt_submission/tt_um_duet_proto.gds" 
 
 The build writes to `tt_submission/`. [Layout checks](../verification/layout) read the committed GDS from `gds/`. Run `python3 verification/layout/inspect_gds.py` to check SRAM power. The wire comparison and transistor count scripts take the PDK directory and a matching uncompressed routed DEF as arguments.
 
-## License and attribution
-
-Duet is distributed under the [Apache License, Version 2.0](../LICENSE).
-
-Tiny Tapeout provided the IHP Verilog template and [SRAM integration example](https://github.com/TinyTapeout/ttihp-cmos5l-sram-example). The [power stripe code](../layout/odb_stripes.py) and LibreLane plugin derive from that example and [Ken Pettit’s PRISM design](https://github.com/kdp1965/ihp-um-janestreet-prism).
-
-The layout includes [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) cells. The [SRAM check](../verification/layout/check_sram.py) opens verified gaps in the Metal4 obstructions of a local LEF copy, retaining the IHP PDK Authors’ notice. The memory GDS is unchanged.
+The [SRAM check](../verification/layout/check_sram.py) opens verified gaps in the Metal4 obstructions of a local LEF copy. The memory GDS is unchanged.

@@ -1,11 +1,11 @@
 PYTHON ?= python3
+UV ?= uv
 MODE ?= rtl
 SUITES := $(basename $(notdir $(wildcard verification/sim/test*.py)))
 
 .PHONY: check rtl gates fpga replay $(SUITES)
 check:
-	$(PYTHON) -B -m unittest discover -s verification/software
-	$(PYTHON) -B -m verification.software.check_frames
+	$(UV) run --locked pytest -q
 	shasum -a 256 -c verification/layout/inputs.sha256
 
 rtl gates fpga:
@@ -15,4 +15,4 @@ $(SUITES):
 	+@bash verification/sim/run.sh $(MODE) $@
 
 replay:
-	$(PYTHON) -B -m verification.fpga.stress
+	$(UV) run --locked python -m verification.fpga.stress

@@ -1,0 +1,16 @@
+[project]
+name = "duet-protocol-emulator"
+version = "0.6.0"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.10,<3"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+sim = ["cocotb==2.1.0"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,5 +1,7 @@
 """Validate every assembly example and exercise corruption and size limits."""
 
+import os
+import re
 import struct
 import subprocess
 import sys
@@ -7,37 +9,59 @@ import unittest
 from binascii import crc_hqx
 from hashlib import sha256
 
+import pytest
+
 from firmware.assembler import EXAMPLES, compile_program
 from firmware.boot_image import pack, unpack
 
-# SHA-256 of the two original images used in the captured hardware boot test.
+EXAMPLE_FILES = sorted(EXAMPLES.glob("*.duet"))
+
+# Reference flash images, including the bringup and relay images used on hardware.
 REFERENCE = {
     "bringup": "2f705cc7f1554d78ed7bea8cf18a70a4443b3221b0bdcaaa22bc5eba1ed14ed5",
+    "onewire": "829ad88b6d4342225327ffa71394fc6051d9273bea59411b3aba568b14942be4",
+    "spi": "a9ea7ce63a4dbd934e28dd53d5d77e127e7e031135f5d65a38eb70395cf77d95",
+    "target": "7580f84a7b8e207536d0d54af9d4d2e335eaac915f47441d1e940ed7e57fe0a0",
     "relay": "b2cd68040af37107abed4847bc9864695a822d377cea0da4846079afce11636b",
 }
 
 
-def cli(*args):
+def cli(source, *args, seed="0", cwd=None):
     return subprocess.check_output(
-        [sys.executable, "-B", str(EXAMPLES.parent / "duet"), "assemble", *args]
+        [sys.executable, "-B", str(EXAMPLES.parent / "duet"), "assemble", source, *args],
+        env={**os.environ, "PYTHONHASHSEED": seed},
+        cwd=cwd,
     )
 
 
-class Images(unittest.TestCase):
-    def test_examples(self):
-        for source in sorted(EXAMPLES.glob("*.duet")):
-            with self.subTest(source=source):
-                words = compile_program(source.read_text())
-                self.assertEqual(cli(source), "".join(f"{w:08X}\n" for w in words).encode())
-                data = cli(source, "--flash")
-                self.assertEqual(unpack(data), words)
-                self.assertEqual(cli(source, "--binary"), data[4:-2])
+@pytest.mark.parametrize("source", EXAMPLE_FILES, ids=lambda path: path.stem)
+def test_deterministic_assembly(source, tmp_path):
+    words = compile_program(source.read_text())
+    flash = pack(words)
+    outputs = {
+        (): "".join(f"{word:08X}\n" for word in words).encode(),
+        ("--binary",): struct.pack(f">{len(words)}I", *words),
+        ("--flash",): flash,
+    }
+    for flags, expected in outputs.items():
+        assert cli(source, *flags) == expected
+        assert cli(source, *flags, seed="42", cwd=tmp_path) == expected
+    assert unpack(flash) == words
+    assert sha256(flash).hexdigest() == REFERENCE[source.stem]
 
+
+def test_documented_bringup():
+    guide = (EXAMPLES.parent / "docs/info.md").read_text()
+    frames = re.findall(r"^\| ([0-9A-F]{8}) \|", guide, re.MULTILINE)
+    commands = cli(EXAMPLES / "bringup.duet").decode().splitlines()
+    assert frames == [*commands, "60000000"]
+
+
+class Images(unittest.TestCase):
     def test_boot_images(self):
         self.assertEqual(crc_hqx(b"123456789", 65535), 0x29B1)
-        for stem, digest in REFERENCE.items():
+        for stem in REFERENCE:
             data = cli(EXAMPLES / f"{stem}.duet", "--flash")
-            self.assertEqual(sha256(data).hexdigest(), digest)
             self.assertEqual(pack(unpack(data)), data)
             for i in range(len(data) * 8):
                 corrupt = bytearray(data)

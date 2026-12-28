@@ -27,7 +27,7 @@ The [examples](examples) are plain text. The [assembler](firmware/assembler.py) 
 
 ## Configure a protocol in Python
 
-Install the protocol models with `python3 -m pip install -r firmware/requirements.txt` in a Python 3.10+ virtual environment. The [protocols](firmware/protocols) share a [Pydantic base class](firmware/protocols/base.py) and use the same assembly syntax as the examples.
+Run `uv sync --locked` in the repository root, then open `uv run python`. The [protocols](firmware/protocols) share a [Pydantic base class](firmware/protocols/base.py) and use the same assembly syntax as the examples.
 
 ```python
 from firmware.protocols.spi import FastSPI
@@ -46,6 +46,6 @@ Each list contains 32-bit host commands in wire order. Send each word as a separ
 
 ## Checks
 
-Run `make check` for the assembler, flash images, CAN frames and layout checksums. [Verification](verification) covers pin-level simulation and FPGA replay.
+Run `uv run --locked pytest` for the [software tests](tests), including byte-for-byte assembly of every example. `make check` also verifies layout checksums. [Verification](verification) covers pin-level simulation and FPGA replay.
 
 The [RTL](src) targets IHP SG13CMOS5L in an 8 × 4 tile slot. Board testing and shuttle review of the SRAM power routing remain open.
