@@ -1,12 +1,16 @@
 """Four-wire TAP controller. P0 TCK, P1 TDI, P2 TDO, P3 TMS."""
 
 from ..assembler import compile_page
-from .base import Engine, Page, Protocol
+from ..commands import BYTE_BITS
+from .base import Engine, Protocol
 
 OUTPUTS = 0b1011
 TMS_HIGH = 0b1000
-SELECT_IR = "01100"  # Reset to Shift-IR
-SELECT_DR = "100"  # Idle to Shift-DR
+TMS_LOW = 0
+SELECT_IR = (0, 1, 1, 0, 0)  # Reset to Shift-IR
+SELECT_DR = (1, 0, 0)  # Idle to Shift-DR
+IR_BITS = 4
+DR_BITS = 32
 
 RESET = f"""
     SET {OUTPUTS} {TMS_HIGH}
@@ -18,12 +22,32 @@ RESET = f"""
     }}
 """
 
+TAP_STEP = """
+    SET {outputs} {tms}
+    WAIT 2
+    SET P0 HIGH
+    WAIT 2
+"""
+CLOCK_LOW = "SET P0 LOW"
 SHIFT_BIT = """
     OUT P1 LSB
     SET P0 HIGH
     IN P2 LSB
     WAIT 1
     SET P0 LOW
+"""
+SHIFT_GROUP = """
+    PULL
+    REPEAT {count} {{
+        {shift}
+    }}
+    {exit_bit}
+    PUSH
+"""
+# The last rising edge must sample TMS high to leave the shift state.
+EXIT_BIT = f"""
+    SET P3 HIGH
+    {SHIFT_BIT}
 """
 
 UPDATE_AND_IDLE = f"""
@@ -38,39 +62,37 @@ UPDATE_AND_IDLE = f"""
     END
 """
 
+ENTER_IR = "".join(
+    TAP_STEP.format(outputs=OUTPUTS, tms=TMS_HIGH if bit else TMS_LOW) for bit in SELECT_IR
+)
+ENTER_DR = "".join(
+    TAP_STEP.format(outputs=OUTPUTS, tms=TMS_HIGH if bit else TMS_LOW) for bit in SELECT_DR
+)
+
+# One group per FIFO byte. Reserve the final bit for the TAP exit.
+IR_SHIFT = SHIFT_GROUP.format(count=IR_BITS - 1, shift=SHIFT_BIT, exit_bit=EXIT_BIT)
+DR_BYTE = SHIFT_GROUP.format(count=BYTE_BITS, shift=SHIFT_BIT, exit_bit="")
+DR_LAST = SHIFT_GROUP.format(count=BYTE_BITS - 1, shift=SHIFT_BIT, exit_bit=EXIT_BIT)
+
+INSTRUCTION_PROGRAM = f"""
+    {RESET}
+    {ENTER_IR}
+    {CLOCK_LOW}
+    {IR_SHIFT}
+    {UPDATE_AND_IDLE}
+"""
+DATA_PROGRAM = f"""
+    {ENTER_DR}
+    {CLOCK_LOW}
+    {DR_BYTE * (DR_BITS // BYTE_BITS - 1)}
+    {DR_LAST}
+    {UPDATE_AND_IDLE}
+"""
+
 
 class JTAG(Protocol):
     def engines(self) -> tuple[Engine]:
-        instruction = self._scan(SELECT_IR, 4, reset=True)
-        data = self._scan(SELECT_DR, 32, reset=False)
-        return (Engine(instruction, data),)
-
-    def _scan(self, path: str, width: int, *, reset: bool) -> Page:
-        stages = [RESET] if reset else []
-        for bit in path:
-            tms = TMS_HIGH if bit == "1" else 0
-            stages.append(f"""
-                SET {OUTPUTS} {tms}
-                WAIT 2
-                SET P0 HIGH
-                WAIT 2
-            """)
-        stages.append("SET P0 LOW")
-        for offset in range(0, width, 8):
-            last = offset + 8 >= width
-            # Raise TMS before the final clock to leave Shift-IR or Shift-DR.
-            count = min(8, width - offset) - int(last)
-            stages.append(f"""
-                PULL
-                REPEAT {count} {{
-                    {SHIFT_BIT}
-                }}
-            """)
-            if last:
-                stages.extend(["SET P3 HIGH", SHIFT_BIT])
-            stages.append("PUSH")
-        stages.append(UPDATE_AND_IDLE)
-        return compile_page("\n".join(stages))
+        return (Engine(compile_page(INSTRUCTION_PROGRAM), compile_page(DATA_PROGRAM)),)
 
 
 def jtag_pages():

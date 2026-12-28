@@ -2,22 +2,45 @@
 and return the low 16 MISO bits. One owner per bank, service mode off.
 """
 
-from .commands import DONE, FAULT, RUNNING, RX_VALID, TX_SPACE, Command, word
+from .commands import (
+    ALTERNATE,
+    BYTE_MASK,
+    DONE,
+    FAULT,
+    PAGE_SHIFT,
+    PAYLOAD_MASK,
+    PRIMARY,
+    RUNNING,
+    RX_VALID,
+    START_A,
+    TX_SPACE,
+    A,
+    B,
+    Command,
+    word,
+)
 from .protocols.base import Engine
-from .protocols.i2c import I2C
-from .protocols.spi import SPI
+from .protocols.i2c import FAST_KHZ, I2C
+from .protocols.spi import DEFAULT_MODE, SPI
+
+SPI_PROFILE = "spi"
+I2C_PROFILE = "i2c"
+I2C_MIN_ADDRESS = 0x08
+I2C_MAX_ADDRESS = 0x77
+I2C_READ_BIT = 1
+STATUS_POLLS = 1024
 
 
 class Controller:
-    def __init__(self, exchange, bank=0):
-        if bank not in (0, 1):
+    def __init__(self, exchange, bank=A):
+        if bank not in (A, B):
             raise ValueError("unknown bank")
         self.exchange = exchange
         self.bank = bank
         self.profile = None
 
     async def command(self, op, data=0):
-        return (await self.exchange(word(op, data, self.bank))) & 65535
+        return (await self.exchange(word(op, data, self.bank))) & PAYLOAD_MASK
 
     async def _install(self, profile: str, pins: tuple[int, ...], engine: Engine):
         frames = [word(Command.CLEAR, bank=self.bank), *engine.load(self.bank, pins)]
@@ -26,13 +49,13 @@ class Controller:
             await self.exchange(frame)
         self.profile = profile
 
-    async def i2c(self, scl=0, sda=1, khz=400):
+    async def i2c(self, scl=0, sda=1, khz=FAST_KHZ):
         (engine,) = I2C(khz=khz).engines()
-        await self._install("i2c", (scl, sda), engine)
+        await self._install(I2C_PROFILE, (scl, sda), engine)
 
-    async def spi(self, sck=0, mosi=1, miso=2, cs=3, mode=0):
+    async def spi(self, sck=0, mosi=1, miso=2, cs=3, mode=DEFAULT_MODE):
         (engine,) = SPI(mode=mode).engines()
-        await self._install("spi", (sck, mosi, miso, cs), engine)
+        await self._install(SPI_PROFILE, (sck, mosi, miso, cs), engine)
 
     async def _run(self, profile, request, page, read):
         if self.profile != profile:
@@ -44,31 +67,31 @@ class Controller:
             status = await self.command(Command.TX, x)
             if status & (RUNNING | FAULT | TX_SPACE) != TX_SPACE:
                 raise IOError("busy, fault or full TX")
-        await self.command(Command.START, (1 | page << 8) << self.bank)
-        for _ in range(1024):
+        await self.command(Command.START, (START_A | page << PAGE_SHIFT) << self.bank)
+        for _ in range(STATUS_POLLS):
             status = await self.command(Command.STATUS)
             if status & DONE:
-                if status & (FAULT | 0xFF):
+                if status & (FAULT | BYTE_MASK):
                     raise IOError(f"transaction failed with status {status:04x}")
                 value = None
                 if read:
                     v = await self.command(Command.RX)
                     if not v & RX_VALID:
                         raise IOError("empty RX")
-                    value = v & 255
+                    value = v & BYTE_MASK
                 self.profile = profile
                 return value
         raise TimeoutError("controller did not finish")
 
     async def transfer(self, value):
-        return await self._run("spi", bytes([value]), 0, True)
+        return await self._run(SPI_PROFILE, bytes([value]), PRIMARY, read=True)
 
     async def send_to_addr(self, addr, value):
-        if not 8 <= addr <= 0x77:
+        if not I2C_MIN_ADDRESS <= addr <= I2C_MAX_ADDRESS:
             raise ValueError("expected ordinary seven-bit address")
-        await self._run("i2c", bytes([addr << 1, value]), 1, False)
+        await self._run(I2C_PROFILE, bytes([addr << 1, value]), ALTERNATE, read=False)
 
     async def recv_from_addr(self, addr):
-        if not 8 <= addr <= 0x77:
+        if not I2C_MIN_ADDRESS <= addr <= I2C_MAX_ADDRESS:
             raise ValueError("expected ordinary seven-bit address")
-        return await self._run("i2c", bytes([(addr << 1) | 1]), 0, True)
+        return await self._run(I2C_PROFILE, bytes([(addr << 1) | I2C_READ_BIT]), PRIMARY, read=True)

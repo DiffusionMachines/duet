@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict
 from ..commands import A, B, Command, image, word
 from ..isa import remap
 
+PINS_PER_BANK = 4
 Page = list[int]
 
 
@@ -23,7 +24,7 @@ class Engine:
     def load(self, bank: int, pins: tuple[int, ...] | None = None) -> list[int]:
         if pins is not None and (
             len(set(pins)) != len(pins)
-            or any(type(p) is not int or p not in range(4) for p in pins)
+            or any(type(p) is not int or p not in range(PINS_PER_BANK) for p in pins)
         ):
             raise ValueError("use distinct local pins 0..3")
         commands = []
