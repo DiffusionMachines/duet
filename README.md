@@ -2,7 +2,7 @@
 
 Duet is a programmable protocol emulator. Two independent engines share a 48 MHz clock. Each controls four pins and has two pages of 64 instructions. A hardware relay can forward received bytes from engine A to engine B without a host round trip.
 
-[Design paper](docs/Duet.pdf) · [Pinout and host commands](docs/info.md) · [Assembly](docs/info.md#programming) · [Verification](verification) · [Layout](docs/build.md) · [GDS](gds/tt_um_duet_proto.gds)
+[Design paper](docs/Duet.pdf) · [Pinout and host commands](docs/info.md) · [Assembly](docs/info.md#programming) · [Verification](verification) · [Layout](docs/build.md) · [GDS](gds/tt_um_duet_proto.gds) · [Tiny Tapeout precheck](https://github.com/danielsarne/duet/actions/workflows/gds.yaml)
 
 ![Duet block diagram](docs/chip.svg)
 
